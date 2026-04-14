@@ -1,0 +1,44 @@
+for i in {1..10}; do
+  docker run -d --name nginx_$i -p $((8080+i)):80 nginx
+done
+
+59dab18ab47d8039fe7f9a687fc8c6690b3bb2f43c63b0e4d25ccd0f97ebb7d3
+051a2ff9c3ada3a8cef76393778deff120a2da58732d70567e35d3e157584b32
+6d06b64122e6f0a9077d2ad8a9825d89bc398c722835b19a1054caf7f42d4414
+a26c8f28da5db78aeac7b7b5107ff3283880af522f620924435898cdf12d6bf1
+85ed8a650d51203b46274ff48d10e7707d7eeac5d93914306bcf44411238aaaf
+ca4107120c9babf6fd6e89f1eaeb463171f5137b3da2909c56c93eb0acfcd762
+f0e57b09028890584d3618734ef31ad7fdfdbeff78ed8e41df03884ba079ddf9
+b895605152aeab225c81d15083b25cf01315a7d2893845693291328f3b9ae095
+69c8a4f4495da4b73c293a8f323d6c13ae354312ec5d3c0fdad52b56fcdf6167
+83ea35145b519acf1c35d21c0ff66edb574ae88f696a193c6d9eeab724edbe1f
+
+docker ps
+
+CONTAINER ID   IMAGE                        COMMAND                  CREATED          STATUS          PORTS                                     NAMES
+83ea35145b51   nginx                        "/docker-entrypoint.…"   9 seconds ago    Up 8 seconds    0.0.0.0:8090->80/tcp, [::]:8090->80/tcp   nginx_10
+69c8a4f4495d   nginx                        "/docker-entrypoint.…"   9 seconds ago    Up 8 seconds    0.0.0.0:8089->80/tcp, [::]:8089->80/tcp   nginx_9
+b895605152ae   nginx                        "/docker-entrypoint.…"   10 seconds ago   Up 9 seconds    0.0.0.0:8088->80/tcp, [::]:8088->80/tcp   nginx_8
+f0e57b090288   nginx                        "/docker-entrypoint.…"   10 seconds ago   Up 9 seconds    0.0.0.0:8087->80/tcp, [::]:8087->80/tcp   nginx_7
+ca4107120c9b   nginx                        "/docker-entrypoint.…"   10 seconds ago   Up 9 seconds    0.0.0.0:8086->80/tcp, [::]:8086->80/tcp   nginx_6
+85ed8a650d51   nginx                        "/docker-entrypoint.…"   11 seconds ago   Up 9 seconds    0.0.0.0:8085->80/tcp, [::]:8085->80/tcp   nginx_5
+a26c8f28da5d   nginx                        "/docker-entrypoint.…"   11 seconds ago   Up 10 seconds   0.0.0.0:8084->80/tcp, [::]:8084->80/tcp   nginx_4
+6d06b64122e6   nginx                        "/docker-entrypoint.…"   11 seconds ago   Up 10 seconds   0.0.0.0:8083->80/tcp, [::]:8083->80/tcp   nginx_3
+051a2ff9c3ad   nginx                        "/docker-entrypoint.…"   11 seconds ago   Up 10 seconds   0.0.0.0:8082->80/tcp, [::]:8082->80/tcp   nginx_2
+59dab18ab47d   nginx                        "/docker-entrypoint.…"   12 seconds ago   Up 10 seconds   0.0.0.0:8081->80/tcp, [::]:8081->80/tcp   nginx_1
+
+docker rm -f $(docker ps -aq --filter "name=nginx_")
+
+83ea35145b51
+69c8a4f4495d
+b895605152ae
+f0e57b090288
+ca4107120c9b
+85ed8a650d51
+a26c8f28da5d
+6d06b64122e6
+051a2ff9c3ad
+59dab18ab47d
+
+docker ps -a
+(empty)
