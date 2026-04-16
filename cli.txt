@@ -1,0 +1,47 @@
+docker build -t simple-app:1.0.0 .
+[+] Building 1.3s (13/13) FINISHED                                                                                                                               docker:rancher-desktop
+ => [internal] load build definition from Dockerfile                                                                                                                               0.0s
+ => => transferring dockerfile: 306B                                                                                                                                               0.0s
+ => [internal] load metadata for docker.io/library/golang:1.24                                                                                                                     1.0s
+ => [internal] load .dockerignore                                                                                                                                                  0.0s
+ => => transferring context: 83B                                                                                                                                                   0.0s
+ => [build 1/6] FROM docker.io/library/golang:1.24@sha256:d2d2bc1c84f7e60d7d2438a3836ae7d0c847f4888464e7ec9ba3a1339a1ee804                                                         0.0s
+ => => resolve docker.io/library/golang:1.24@sha256:d2d2bc1c84f7e60d7d2438a3836ae7d0c847f4888464e7ec9ba3a1339a1ee804                                                               0.0s
+ => [stage-1 1/2] WORKDIR /app                                                                                                                                                     0.0s
+ => [internal] load build context                                                                                                                                                  0.0s
+ => => transferring context: 402B                                                                                                                                                  0.0s
+ => CACHED [build 2/6] WORKDIR /app                                                                                                                                                0.0s
+ => CACHED [build 3/6] COPY simple-app/go.mod simple-app/go.sum ./                                                                                                                 0.0s
+ => CACHED [build 4/6] RUN go mod download                                                                                                                                         0.0s
+ => CACHED [build 5/6] COPY simple-app/ .                                                                                                                                          0.0s
+ => CACHED [build 6/6] RUN CGO_ENABLED=0 go build -o app                                                                                                                           0.0s
+ => CACHED [stage-1 2/2] COPY --from=build /app/app .                                                                                                                              0.0s
+ => exporting to image                                                                                                                                                             0.1s
+ => => exporting layers                                                                                                                                                            0.0s
+ => => exporting manifest sha256:b93ac30567d31c7c9bdda40a7cda312d084d8bfc15b8b4b8c97e37c7dc2db15c                                                                                  0.0s
+ => => exporting config sha256:011cd3a16b37fe9f2b54a7583c506eb7d3fe08c6b672d9e6c40069424405d7f9                                                                                    0.0s
+ => => exporting attestation manifest sha256:30d3e97912c4301a36e0108ed4f7bd5d87ba5ac7abfeb0e5332f249610921c9a                                                                      0.0s
+ => => exporting manifest list sha256:c5b37cd386c29456f4ed07f9b23ac815eb2294b6dbfdae84f877bfdf2a3f733c                                                                             0.0s
+ => => naming to docker.io/library/simple-app:1.0.0                                                                                                                                0.0s
+ => => unpacking to docker.io/library/simple-app:1.0.0 
+
+docker run -p 8080:8080 simple-app
+2026/04/16 19:48:45 🚀 Server starting on http://localhost:8080
+2026/04/16 19:48:45 📦 Version: 1.0.0 | Environment: development
+
+docker login -u fortisoff
+
+i Info → A Personal Access Token (PAT) can be used instead.
+         To create a PAT, visit https://app.docker.com/settings
+         
+         
+Password: 
+Login Succeeded
+
+docker tag simple-app:1.0.0 fortisoff/simple-app:1.0.0
+docker push fortisoff/simple-app:1.0.0
+The push refers to repository [docker.io/fortisoff/simple-app]
+a5d6692adf90: Pushed 
+405f67034e4a: Pushed 
+dd34f08c6c62: Pushed 
+1.0.0: digest: sha256:c5b37cd386c29456f4ed07f9b23ac815eb2294b6dbfdae84f877bfdf2a3f733c size: 855 
