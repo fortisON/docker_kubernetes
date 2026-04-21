@@ -1,0 +1,96 @@
+fortis@legion:~/work/docker_kubernetes$ docker build -t course-app .
+[+] Building 20.5s (11/11) FINISHED                                                          docker:default
+ => [internal] load build definition from Dockerfile                                                   0.0s
+ => => transferring dockerfile: 274B                                                                   0.0s
+ => [internal] load metadata for docker.io/library/python:3.12-slim                                    7.2s
+ => [auth] library/python:pull token for registry-1.docker.io                                          0.0s
+ => [internal] load .dockerignore                                                                      0.0s
+ => => transferring context: 2B                                                                        0.0s
+ => [internal] load build context                                                                      0.0s
+ => => transferring context: 24.68kB                                                                   0.0s
+ => [1/5] FROM docker.io/library/python:3.12-slim@sha256:804ddf3251a60bbf9c92e73b7566c40428d54d0e79d3  4.6s
+ => => resolve docker.io/library/python:3.12-slim@sha256:804ddf3251a60bbf9c92e73b7566c40428d54d0e79d3  0.0s
+ => => sha256:25981ed25cff34d7d714ea438c95731e427ea9827b771ed102d6e0fc30eeabe2 1.29MB / 1.29MB         0.5s
+ => => sha256:d4c207a1ca273594af4c026252870b4b165d536b3cb53b1246d6805e4e6b34b2 12.11MB / 12.11MB       1.5s
+ => => sha256:804ddf3251a60bbf9c92e73b7566c40428d54d0e79d3428194edf40da6521286 10.37kB / 10.37kB       0.0s
+ => => sha256:e31013b9573989b2dc2f0cb688044c9e650c2721dd52c54d0fd3c669d3548bb6 1.75kB / 1.75kB         0.0s
+ => => sha256:b4acd70b6f4ca3e8fa68f11d4bc6831d141744654e62286f862b3c8ca7bd0467 5.65kB / 5.65kB         0.0s
+ => => sha256:5435b2dcdf5cb7faa0d5b1d4d54be2c72a776fab9a605336f5067d6e9ecb5976 29.78MB / 29.78MB       3.4s
+ => => sha256:f0bdb572205ec70132c0fbc66a335ee5fd1614c08d686e8e921a9f55a6c38b52 250B / 250B             0.9s
+ => => extracting sha256:5435b2dcdf5cb7faa0d5b1d4d54be2c72a776fab9a605336f5067d6e9ecb5976              0.6s
+ => => extracting sha256:25981ed25cff34d7d714ea438c95731e427ea9827b771ed102d6e0fc30eeabe2              0.1s
+ => => extracting sha256:d4c207a1ca273594af4c026252870b4b165d536b3cb53b1246d6805e4e6b34b2              0.3s
+ => => extracting sha256:f0bdb572205ec70132c0fbc66a335ee5fd1614c08d686e8e921a9f55a6c38b52              0.0s
+ => [2/5] WORKDIR /app                                                                                 0.1s
+ => [3/5] COPY course-app/requirements.txt .                                                           0.0s
+ => [4/5] RUN pip install --no-cache-dir -r requirements.txt                                           8.3s
+ => [5/5] COPY course-app/src ./src                                                                    0.0s 
+ => exporting to image                                                                                 0.2s 
+ => => exporting layers                                                                                0.2s 
+ => => writing image sha256:66c1930cca7f799358714e688adcf1928c3b521bfdeb8fb3c07ccc60821710af           0.0s 
+ => => naming to docker.io/library/course-app
+
+fortis@legion:~/work/docker_kubernetes$ docker run -p 8080:8080 course-app
+INFO:     Started server process [1]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
+INFO:     172.17.0.1:47508 - "GET / HTTP/1.1" 200 OK
+INFO:     172.17.0.1:47508 - "GET /api/messages?limit=50 HTTP/1.1" 200 OK
+INFO:     172.17.0.1:47508 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     172.17.0.1:47508 - "GET / HTTP/1.1" 200 OK
+INFO:     172.17.0.1:47508 - "GET /api/messages?limit=50 HTTP/1.1" 200 OK
+
+fortis@legion:~/work/docker_kubernetes$ docker compose up --build
+[+] up 7/9
+ ⠸ Image redis:7-alpine [⣿⣿⣿⣿⣿⣿⣿⠀] Pulling                                                                 7.4s 
+   ✔ 897d797d2723       Pull complete                                                                      1.4s 
+   ✔ 1f0676652ae4       Pull complete                                                                      1.4s 
+   ✔ 51bf34b872a6       Pull complete                                                                      1.5s 
+   ✔ 9572acab3f32       Pull complete                                                                      1.8s 
+   ✔ 47836b8a3274       Pull complete                                                                      2.6s 
+   ✔ 2da9501c87e4       Pull complete                                                                      2.7s 
+   ✔ 4f4fb700ef54       Pull complete                                                                      2.7s 
+   ⠇ 6447bc944d85       Waiting                                                                            2.8s 
+[+] Building 1.1s (13/13) FINISHED                                                                              
+ => [internal] load local bake definitions                                                                 0.0s
+ => => reading from stdin 530B                                                                             0.0s
+ => [internal] load build definition from Dockerfile                                                       0.0s
+ => => transferring dockerfile: 274B                                                                       0.0s
+ => [internal] load metadata for docker.io/library/python:3.12-slim                                        1.0s
+ => [auth] library/python:pull token for registry-1.docker.io                                              0.0s
+ => [internal] load .dockerignore                                                                          0.0s
+ => => transferring context: 114B                                                                          0.0s
+ => [1/5] FROM docker.io/library/python:3.12-slim@sha256:804ddf3251a60bbf9c92e73b7566c40428d54d0e79d34281  0.0s
+ => [internal] load build context                                                                          0.0s
+[+] up 13/13ferring context: 155B                                                                          0.0s
+ ✔ Image redis:7-alpine                Pulled                                                              7.5s 
+   ✔ 897d797d2723                      Pull complete                                                       1.4s 
+   ✔ 1f0676652ae4                      Pull complete                                                       1.4s 
+   ✔ 51bf34b872a6                      Pull complete                                                       1.5s 
+   ✔ 9572acab3f32                      Pull complete                                                       1.8s 
+   ✔ 47836b8a3274                      Pull complete                                                       2.6s 
+   ✔ 2da9501c87e4                      Pull complete                                                       2.7s 
+   ✔ 4f4fb700ef54                      Pull complete                                                       2.7s 
+   ✔ 6447bc944d85                      Pull complete                                                       2.9s 
+ ✔ Image docker_kubernetes-app         Built                                                               1.1s 
+ ✔ Network docker_kubernetes_backend   Created                                                             0.0s 
+ ✔ Container docker_kubernetes-redis-1 Created                                                             0.0s 
+ ✔ Container docker_kubernetes-app-1   Created                                                             0.0s 
+Attaching to app-1, redis-1
+redis-1  | 1:C 21 Apr 2026 19:25:31.220 # WARNING Memory overcommit must be enabled! Without it, a background save or replication may fail under low memory condition. Being disabled, it can also cause failures without low memory condition, see https://github.com/jemalloc/jemalloc/issues/1328. To fix this issue add 'vm.overcommit_memory = 1' to /etc/sysctl.conf and then reboot or run the command 'sysctl vm.overcommit_memory=1' for this to take effect.
+redis-1  | 1:C 21 Apr 2026 19:25:31.220 * oO0OoO0OoO0Oo Redis is starting oO0OoO0OoO0Oo
+redis-1  | 1:C 21 Apr 2026 19:25:31.220 * Redis version=7.4.8, bits=64, commit=00000000, modified=0, pid=1, just started
+redis-1  | 1:C 21 Apr 2026 19:25:31.220 # Warning: no config file specified, using the default config. In order to specify a config file use redis-server /path/to/redis.conf
+redis-1  | 1:M 21 Apr 2026 19:25:31.220 * Increased maximum number of open files to 10032 (it was originally set to 1024).
+redis-1  | 1:M 21 Apr 2026 19:25:31.220 * monotonic clock: POSIX clock_gettime
+redis-1  | 1:M 21 Apr 2026 19:25:31.221 * Running mode=standalone, port=6379.
+redis-1  | 1:M 21 Apr 2026 19:25:31.221 * Server initialized
+redis-1  | 1:M 21 Apr 2026 19:25:31.222 * Ready to accept connections tcp
+app-1    | INFO:     Started server process [1]
+app-1    | INFO:     Waiting for application startup.
+app-1    | INFO:     Application startup complete.
+app-1    | INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
+
+
+w Enable Watch   d Detach
