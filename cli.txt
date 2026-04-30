@@ -1,62 +1,21 @@
-fortis@legion:~/work/docker_kubernetes$ docker compose up -d --build
-[+] Building 1.3s (13/13) FINISHED                                                                                                                                                      
- => [internal] load local bake definitions                                                                                                                                         0.0s
- => => reading from stdin 526B                                                                                                                                                     0.0s
+fortis@legion:~/work/docker_kubernetes$ docker login
+Authenticating with existing credentials... [Username: fortisoff]
+
+i Info → To login with a different account, run 'docker logout' followed by 'docker login'
+
+
+Login Succeeded
+fortis@legion:~/work/docker_kubernetes$ docker build -t fortisoff/course-app:1.0 .
+[+] Building 1.3s (11/11) FINISHED                                                                                                                                       docker:default
  => [internal] load build definition from Dockerfile                                                                                                                               0.0s
  => => transferring dockerfile: 274B                                                                                                                                               0.0s
- => [internal] load metadata for docker.io/library/python:3.12-slim                                                                                                                1.2s
+ => [internal] load metadata for docker.io/library/python:3.12-slim                                                                                                                1.3s
  => [auth] library/python:pull token for registry-1.docker.io                                                                                                                      0.0s
  => [internal] load .dockerignore                                                                                                                                                  0.0s
  => => transferring context: 2B                                                                                                                                                    0.0s
  => [1/5] FROM docker.io/library/python:3.12-slim@sha256:46cb7cc2877e60fbd5e21a9ae6115c30ace7a077b9f8772da879e4590c18c2e3                                                          0.0s
  => [internal] load build context                                                                                                                                                  0.0s
- => => transferring context: 155B                                                                                                                                                  0.0s
- => CACHED [2/5] WORKDIR /app                                                                                                                                                      0.0s
- => CACHED [3/5] COPY course-app/requirements.txt .                                                                                                                                0.0s
- => CACHED [4/5] RUN pip install --no-cache-dir -r requirements.txt                                                                                                                0.0s
- => CACHED [5/5] COPY course-app/src ./src                                                                                                                                         0.0s
- => exporting to image                                                                                                                                                             0.0s
- => => exporting layers                                                                                                                                                            0.0s
- => => writing image sha256:d12e4c4215fd705a164fe6af68a46eac0951cbb612c72c5d8936d72649bec89f                                                                                       0.0s
- => => naming to docker.io/library/course-app:latest                                                                                                                               0.0s
- => resolving provenance for metadata file                                                                                                                                         0.0s
-[+] up 4/4
- ✔ Image course-app:latest           Built                                                                                                                                         1.3s 
- ✔ Network docker_kubernetes_backend Created                                                                                                                                       0.0s 
- ✔ Container course-redis            Healthy                                                                                                                                      10.6s 
- ✔ Container course-app              Created                                                                                                                                       0.0s 
-fortis@legion:~/work/docker_kubernetes$ docker compose ps
-NAME           IMAGE               COMMAND                  SERVICE   CREATED          STATUS                    PORTS
-course-app     course-app:latest   "uvicorn src.main:ap…"   app       18 seconds ago   Up 7 seconds (healthy)    0.0.0.0:8080->8080/tcp, [::]:8080->8080/tcp
-course-redis   redis:7-alpine      "docker-entrypoint.s…"   redis     18 seconds ago   Up 18 seconds (healthy)   6379/tcp
-fortis@legion:~/work/docker_kubernetes$ docker compose stop redis
-[+] stop 1/1
- ✔ Container course-redis Stopped                                                                                                                                                  0.2s 
-fortis@legion:~/work/docker_kubernetes$ docker compose ps
-NAME         IMAGE               COMMAND                  SERVICE   CREATED         STATUS                     PORTS
-course-app   course-app:latest   "uvicorn src.main:ap…"   app       2 minutes ago   Up 2 minutes (unhealthy)   0.0.0.0:8080->8080/tcp, [::]:8080->8080/tcp
-fortis@legion:~/work/docker_kubernetes$ docker compose start redis
-[+] start 1/1
- ✔ Container course-redis Started                                                                                                                                                  0.1s 
-fortis@legion:~/work/docker_kubernetes$ docker compose ps
-NAME           IMAGE               COMMAND                  SERVICE   CREATED         STATUS                    PORTS
-course-app     course-app:latest   "uvicorn src.main:ap…"   app       3 minutes ago   Up 3 minutes (healthy)    0.0.0.0:8080->8080/tcp, [::]:8080->8080/tcp
-course-redis   redis:7-alpine      "docker-entrypoint.s…"   redis     3 minutes ago   Up 55 seconds (healthy)   6379/tcp
-
-
-=============================================================OPTIONAL=============================================================================================
-
-fortis@legion:~/work/docker_kubernetes$ docker build -t course-app:latest .
-[+] Building 1.2s (11/11) FINISHED                                                                                                                                       docker:default
- => [internal] load build definition from Dockerfile                                                                                                                               0.0s
- => => transferring dockerfile: 274B                                                                                                                                               0.0s
- => [internal] load metadata for docker.io/library/python:3.12-slim                                                                                                                1.2s
- => [auth] library/python:pull token for registry-1.docker.io                                                                                                                      0.0s
- => [internal] load .dockerignore                                                                                                                                                  0.0s
- => => transferring context: 2B                                                                                                                                                    0.0s
- => [1/5] FROM docker.io/library/python:3.12-slim@sha256:46cb7cc2877e60fbd5e21a9ae6115c30ace7a077b9f8772da879e4590c18c2e3                                                          0.0s
- => [internal] load build context                                                                                                                                                  0.0s
- => => transferring context: 155B                                                                                                                                                  0.0s
+ => => transferring context: 24.68kB                                                                                                                                               0.0s
  => CACHED [2/5] WORKDIR /app                                                                                                                                                      0.0s
  => CACHED [3/5] COPY course-app/requirements.txt .                                                                                                                                0.0s
  => CACHED [4/5] RUN pip install --no-cache-dir -r requirements.txt                                                                                                                0.0s
@@ -64,217 +23,58 @@ fortis@legion:~/work/docker_kubernetes$ docker build -t course-app:latest .
  => exporting to image                                                                                                                                                             0.0s
  => => exporting layers                                                                                                                                                            0.0s
  => => writing image sha256:1a606b507a8ec437608fb40387a833594b06757f57bfdba39073527893fbeae2                                                                                       0.0s
- => => naming to docker.io/library/course-app:latest                                                                                                                               0.0s
+ => => naming to docker.io/fortisoff/course-app:1.0                                                                                                                                0.0s
 fortis@legion:~/work/docker_kubernetes$ docker images | grep course-app
 WARNING: This output is designed for human readability. For machine-readable output, please use --format.
 course-app:latest              1a606b507a8e        172MB             0B        
-fortis@legion:~/work/docker_kubernetes$ docker swarm init
-Swarm initialized: current node (srztuy86072qzu8vuljvmy3ge) is now a manager.
+fortisoff/course-app:1.0       1a606b507a8e        172MB             0B        
+fortis@legion:~/work/docker_kubernetes$ docker push fortisoff/course-app:1.0
+The push refers to repository [docker.io/fortisoff/course-app]
+1951f18fc363: Pushed 
+7a82c2f48a56: Pushed 
+57f63b1b8a6c: Pushed 
+96b0ee764922: Pushed 
+82f7b847f709: Mounted from library/python 
+3a9714186f75: Mounted from library/python 
+e1ed8e09cf5d: Mounted from library/python 
+6d7c150df58d: Mounted from library/python 
+1.0: digest: sha256:a2aabaf073fc4fb984a2c0c3b12cdb8ca0815eb58e06e64ebb9e580071401e24 size: 1992
 
-To add a worker to this swarm, run the following command:
 
-    docker swarm join --token SWMTKN-1-36ufw8zlcud6v72lfw2c3b87d8osysmbjaghh16w12ec3by9x6-bgxdrwtfb75a3samaeinrtfrq 192.168.0.238:2377
-
-To add a manager to this swarm, run 'docker swarm join-token manager' and follow the instructions.
-fortis@legion:~/work/docker_kubernetes$ docker node ls
-ID                            HOSTNAME   STATUS    AVAILABILITY   MANAGER STATUS   ENGINE VERSION
-srztuy86072qzu8vuljvmy3ge *   legion     Ready     Active         Leader           29.1.3
-fortis@legion:~/work/docker_kubernetes$ docker stack deploy -c docker-stack.yml mystack
-Since --detach=false was not specified, tasks will be created in the background.
-In a future release, --detach=false will become the default.
-Creating network mystack_backend
-Creating service mystack_redis
-Creating service mystack_app
-fortis@legion:~/work/docker_kubernetes$ docker stack services mystack
-ID             NAME            MODE         REPLICAS   IMAGE               PORTS
-vn93w4e9rm8n   mystack_app     replicated   0/2        course-app:latest   *:8080->8080/tcp
-rty5k84kjpwm   mystack_redis   replicated   1/1        redis:7-alpine      
-fortis@legion:~/work/docker_kubernetes$ docker stack services mystack
-ID             NAME            MODE         REPLICAS   IMAGE               PORTS
-vn93w4e9rm8n   mystack_app     replicated   2/2        course-app:latest   *:8080->8080/tcp
-rty5k84kjpwm   mystack_redis   replicated   1/1        redis:7-alpine      
-fortis@legion:~/work/docker_kubernetes$ docker stack ps mystack
-ID             NAME                IMAGE               NODE      DESIRED STATE   CURRENT STATE            ERROR                       PORTS
-rarxdzambvx9   mystack_app.1       course-app:latest   legion    Running         Running 26 seconds ago                               
-8bg35g6fnbxs    \_ mystack_app.1   course-app:latest   legion    Shutdown        Failed 36 seconds ago    "task: non-zero exit (3)"   
-i42tgxwa1i46   mystack_app.2       course-app:latest   legion    Running         Running 29 seconds ago                               
-ipczd13g01m7    \_ mystack_app.2   course-app:latest   legion    Shutdown        Failed 40 seconds ago    "task: non-zero exit (3)"   
-rvr7vdgw8i49   mystack_redis.1     redis:7-alpine      legion    Running         Running 35 seconds ago                               
-fortis@legion:~/work/docker_kubernetes$ docker service logs -f mystack_app
-mystack_app.1.rarxdzambvx9@legion    | INFO:     Started server process [1]
-mystack_app.1.rarxdzambvx9@legion    | INFO:     Waiting for application startup.
-mystack_app.1.rarxdzambvx9@legion    | INFO:     Application startup complete.
-mystack_app.1.8bg35g6fnbxs@legion    | INFO:     Started server process [1]
-mystack_app.1.rarxdzambvx9@legion    | INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
-mystack_app.1.8bg35g6fnbxs@legion    | INFO:     Waiting for application startup.
-mystack_app.1.rarxdzambvx9@legion    | INFO:     127.0.0.1:60616 - "GET /readyz HTTP/1.1" 200 OK
-mystack_app.1.8bg35g6fnbxs@legion    | ERROR:    Traceback (most recent call last):
-mystack_app.2.i42tgxwa1i46@legion    | INFO:     Started server process [1]
-mystack_app.1.rarxdzambvx9@legion    | INFO:     127.0.0.1:57698 - "GET /readyz HTTP/1.1" 200 OK
-mystack_app.1.8bg35g6fnbxs@legion    |   File "/usr/local/lib/python3.12/site-packages/redis/connection.py", line 1003, in connect_check_health
-mystack_app.2.i42tgxwa1i46@legion    | INFO:     Waiting for application startup.
-mystack_app.1.rarxdzambvx9@legion    | INFO:     127.0.0.1:50622 - "GET /readyz HTTP/1.1" 200 OK
-mystack_app.2.i42tgxwa1i46@legion    | INFO:     Application startup complete.
-mystack_app.1.8bg35g6fnbxs@legion    |     sock = self._connect()
-mystack_app.1.rarxdzambvx9@legion    | INFO:     127.0.0.1:40936 - "GET /readyz HTTP/1.1" 200 OK
-mystack_app.1.8bg35g6fnbxs@legion    |            ^^^^^^^^^^^^^^^
-mystack_app.2.i42tgxwa1i46@legion    | INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
-mystack_app.1.8bg35g6fnbxs@legion    |   File "/usr/local/lib/python3.12/site-packages/redis/connection.py", line 1479, in _connect
-mystack_app.2.i42tgxwa1i46@legion    | INFO:     127.0.0.1:60604 - "GET /readyz HTTP/1.1" 200 OK
-mystack_app.2.i42tgxwa1i46@legion    | INFO:     127.0.0.1:57690 - "GET /readyz HTTP/1.1" 200 OK
-mystack_app.1.8bg35g6fnbxs@legion    |     for res in socket.getaddrinfo(
-mystack_app.2.i42tgxwa1i46@legion    | INFO:     127.0.0.1:50616 - "GET /readyz HTTP/1.1" 200 OK
-mystack_app.1.8bg35g6fnbxs@legion    |                ^^^^^^^^^^^^^^^^^^^
-mystack_app.2.i42tgxwa1i46@legion    | INFO:     127.0.0.1:40922 - "GET /readyz HTTP/1.1" 200 OK
-mystack_app.1.8bg35g6fnbxs@legion    |   File "/usr/local/lib/python3.12/socket.py", line 978, in getaddrinfo
-mystack_app.2.i42tgxwa1i46@legion    | INFO:     127.0.0.1:54998 - "GET /readyz HTTP/1.1" 200 OK
-mystack_app.1.8bg35g6fnbxs@legion    |     for res in _socket.getaddrinfo(host, port, family, type, proto, flags):
-mystack_app.1.8bg35g6fnbxs@legion    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-mystack_app.1.8bg35g6fnbxs@legion    | socket.gaierror: [Errno -2] Name or service not known
-mystack_app.2.ipczd13g01m7@legion    | INFO:     Started server process [1]
-mystack_app.1.8bg35g6fnbxs@legion    | 
-mystack_app.2.ipczd13g01m7@legion    | INFO:     Waiting for application startup.
-mystack_app.1.8bg35g6fnbxs@legion    | During handling of the above exception, another exception occurred:
-mystack_app.2.ipczd13g01m7@legion    | ERROR:    Traceback (most recent call last):
-mystack_app.1.8bg35g6fnbxs@legion    | 
-mystack_app.2.ipczd13g01m7@legion    |   File "/usr/local/lib/python3.12/site-packages/redis/connection.py", line 1003, in connect_check_health
-mystack_app.1.8bg35g6fnbxs@legion    | Traceback (most recent call last):
-mystack_app.2.ipczd13g01m7@legion    |     sock = self._connect()
-mystack_app.1.8bg35g6fnbxs@legion    |   File "/usr/local/lib/python3.12/site-packages/starlette/routing.py", line 638, in lifespan
-mystack_app.2.ipczd13g01m7@legion    |            ^^^^^^^^^^^^^^^
-mystack_app.1.8bg35g6fnbxs@legion    |     async with self.lifespan_context(app) as maybe_state:
-mystack_app.2.ipczd13g01m7@legion    |   File "/usr/local/lib/python3.12/site-packages/redis/connection.py", line 1479, in _connect
-mystack_app.1.8bg35g6fnbxs@legion    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^
-mystack_app.2.ipczd13g01m7@legion    |     for res in socket.getaddrinfo(
-mystack_app.1.8bg35g6fnbxs@legion    |   File "/usr/local/lib/python3.12/site-packages/fastapi/routing.py", line 241, in __aenter__
-mystack_app.1.8bg35g6fnbxs@legion    |     await self._router._startup()
-mystack_app.2.ipczd13g01m7@legion    |                ^^^^^^^^^^^^^^^^^^^
-mystack_app.1.8bg35g6fnbxs@legion    |   File "/usr/local/lib/python3.12/site-packages/fastapi/routing.py", line 4886, in _startup
-mystack_app.2.ipczd13g01m7@legion    |   File "/usr/local/lib/python3.12/socket.py", line 978, in getaddrinfo
-mystack_app.1.8bg35g6fnbxs@legion    |     handler()
-mystack_app.2.ipczd13g01m7@legion    |     for res in _socket.getaddrinfo(host, port, family, type, proto, flags):
-mystack_app.2.ipczd13g01m7@legion    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-mystack_app.1.8bg35g6fnbxs@legion    |   File "/app/src/main.py", line 296, in on_startup
-mystack_app.2.ipczd13g01m7@legion    | socket.gaierror: [Errno -2] Name or service not known
-mystack_app.1.8bg35g6fnbxs@legion    |     store.init()
-mystack_app.1.8bg35g6fnbxs@legion    |   File "/app/src/main.py", line 150, in init
-mystack_app.2.ipczd13g01m7@legion    | 
-mystack_app.2.ipczd13g01m7@legion    | During handling of the above exception, another exception occurred:
-mystack_app.1.8bg35g6fnbxs@legion    |     self.client.setnx("counters:visits", 0)
-mystack_app.2.ipczd13g01m7@legion    | 
-mystack_app.1.8bg35g6fnbxs@legion    |   File "/usr/local/lib/python3.12/site-packages/redis/commands/core.py", line 2701, in setnx
-mystack_app.2.ipczd13g01m7@legion    | Traceback (most recent call last):
-mystack_app.1.8bg35g6fnbxs@legion    |     return self.execute_command("SETNX", name, value)
-mystack_app.2.ipczd13g01m7@legion    |   File "/usr/local/lib/python3.12/site-packages/starlette/routing.py", line 638, in lifespan
-mystack_app.2.ipczd13g01m7@legion    |     async with self.lifespan_context(app) as maybe_state:
-mystack_app.1.8bg35g6fnbxs@legion    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-mystack_app.2.ipczd13g01m7@legion    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^
-mystack_app.1.8bg35g6fnbxs@legion    |   File "/usr/local/lib/python3.12/site-packages/redis/client.py", line 716, in execute_command
-mystack_app.2.ipczd13g01m7@legion    |   File "/usr/local/lib/python3.12/site-packages/fastapi/routing.py", line 241, in __aenter__
-mystack_app.1.8bg35g6fnbxs@legion    |     return self._execute_command(*args, **options)
-mystack_app.2.ipczd13g01m7@legion    |     await self._router._startup()
-mystack_app.2.ipczd13g01m7@legion    |   File "/usr/local/lib/python3.12/site-packages/fastapi/routing.py", line 4886, in _startup
-mystack_app.1.8bg35g6fnbxs@legion    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-mystack_app.1.8bg35g6fnbxs@legion    |   File "/usr/local/lib/python3.12/site-packages/redis/client.py", line 722, in _execute_command
-mystack_app.2.ipczd13g01m7@legion    |     handler()
-mystack_app.1.8bg35g6fnbxs@legion    |     conn = self.connection or pool.get_connection()
-mystack_app.2.ipczd13g01m7@legion    |   File "/app/src/main.py", line 296, in on_startup
-mystack_app.1.8bg35g6fnbxs@legion    |                               ^^^^^^^^^^^^^^^^^^^^^
-mystack_app.2.ipczd13g01m7@legion    |     store.init()
-mystack_app.1.8bg35g6fnbxs@legion    |   File "/usr/local/lib/python3.12/site-packages/redis/utils.py", line 236, in wrapper
-mystack_app.1.8bg35g6fnbxs@legion    |     return func(*args, **kwargs)
-mystack_app.2.ipczd13g01m7@legion    |   File "/app/src/main.py", line 150, in init
-mystack_app.1.8bg35g6fnbxs@legion    |            ^^^^^^^^^^^^^^^^^^^^^
-mystack_app.1.8bg35g6fnbxs@legion    |   File "/usr/local/lib/python3.12/site-packages/redis/connection.py", line 3041, in get_connection
-mystack_app.1.8bg35g6fnbxs@legion    |     connection.connect()
-mystack_app.1.8bg35g6fnbxs@legion    |   File "/usr/local/lib/python3.12/site-packages/redis/connection.py", line 976, in connect
-mystack_app.1.8bg35g6fnbxs@legion    |     self.retry.call_with_retry(
-mystack_app.2.ipczd13g01m7@legion    |     self.client.setnx("counters:visits", 0)
-mystack_app.1.8bg35g6fnbxs@legion    |   File "/usr/local/lib/python3.12/site-packages/redis/retry.py", line 132, in call_with_retry
-mystack_app.2.ipczd13g01m7@legion    |   File "/usr/local/lib/python3.12/site-packages/redis/commands/core.py", line 2701, in setnx
-mystack_app.1.8bg35g6fnbxs@legion    |     raise error
-mystack_app.1.8bg35g6fnbxs@legion    |   File "/usr/local/lib/python3.12/site-packages/redis/retry.py", line 120, in call_with_retry
-mystack_app.2.ipczd13g01m7@legion    |     return self.execute_command("SETNX", name, value)
-mystack_app.1.8bg35g6fnbxs@legion    |     return do()
-mystack_app.2.ipczd13g01m7@legion    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-mystack_app.1.8bg35g6fnbxs@legion    |            ^^^^
-mystack_app.1.8bg35g6fnbxs@legion    |   File "/usr/local/lib/python3.12/site-packages/redis/connection.py", line 977, in <lambda>
-mystack_app.2.ipczd13g01m7@legion    |   File "/usr/local/lib/python3.12/site-packages/redis/client.py", line 716, in execute_command
-mystack_app.1.8bg35g6fnbxs@legion    |     lambda: self.connect_check_health(
-mystack_app.2.ipczd13g01m7@legion    |     return self._execute_command(*args, **options)
-mystack_app.1.8bg35g6fnbxs@legion    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^
-mystack_app.2.ipczd13g01m7@legion    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-mystack_app.1.8bg35g6fnbxs@legion    |   File "/usr/local/lib/python3.12/site-packages/redis/connection.py", line 1025, in connect_check_health
-mystack_app.2.ipczd13g01m7@legion    |   File "/usr/local/lib/python3.12/site-packages/redis/client.py", line 722, in _execute_command
-mystack_app.1.8bg35g6fnbxs@legion    |     raise e
-mystack_app.2.ipczd13g01m7@legion    |     conn = self.connection or pool.get_connection()
-mystack_app.1.8bg35g6fnbxs@legion    | redis.exceptions.ConnectionError: Error -2 connecting to redis:6379. Name or service not known.
-mystack_app.2.ipczd13g01m7@legion    |                               ^^^^^^^^^^^^^^^^^^^^^
-mystack_app.1.8bg35g6fnbxs@legion    | 
-mystack_app.2.ipczd13g01m7@legion    |   File "/usr/local/lib/python3.12/site-packages/redis/utils.py", line 236, in wrapper
-mystack_app.2.ipczd13g01m7@legion    |     return func(*args, **kwargs)
-mystack_app.2.ipczd13g01m7@legion    |            ^^^^^^^^^^^^^^^^^^^^^
-mystack_app.1.8bg35g6fnbxs@legion    | ERROR:    Application startup failed. Exiting.
-mystack_app.2.ipczd13g01m7@legion    |   File "/usr/local/lib/python3.12/site-packages/redis/connection.py", line 3041, in get_connection
-mystack_app.2.ipczd13g01m7@legion    |     connection.connect()
-mystack_app.2.ipczd13g01m7@legion    |   File "/usr/local/lib/python3.12/site-packages/redis/connection.py", line 976, in connect
-mystack_app.2.ipczd13g01m7@legion    |     self.retry.call_with_retry(
-mystack_app.2.ipczd13g01m7@legion    |   File "/usr/local/lib/python3.12/site-packages/redis/retry.py", line 132, in call_with_retry
-mystack_app.2.ipczd13g01m7@legion    |     raise error
-mystack_app.2.ipczd13g01m7@legion    |   File "/usr/local/lib/python3.12/site-packages/redis/retry.py", line 120, in call_with_retry
-mystack_app.2.ipczd13g01m7@legion    |     return do()
-mystack_app.2.ipczd13g01m7@legion    |            ^^^^
-mystack_app.2.ipczd13g01m7@legion    |   File "/usr/local/lib/python3.12/site-packages/redis/connection.py", line 977, in <lambda>
-mystack_app.2.ipczd13g01m7@legion    |     lambda: self.connect_check_health(
-mystack_app.2.ipczd13g01m7@legion    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^
-mystack_app.2.ipczd13g01m7@legion    |   File "/usr/local/lib/python3.12/site-packages/redis/connection.py", line 1025, in connect_check_health
-mystack_app.2.ipczd13g01m7@legion    |     raise e
-mystack_app.2.ipczd13g01m7@legion    | redis.exceptions.ConnectionError: Error -2 connecting to redis:6379. Name or service not known.
-mystack_app.2.ipczd13g01m7@legion    | 
-mystack_app.2.ipczd13g01m7@legion    | ERROR:    Application startup failed. Exiting.
-mystack_app.1.rarxdzambvx9@legion    | INFO:     127.0.0.1:55002 - "GET /readyz HTTP/1.1" 200 OK
-mystack_app.2.i42tgxwa1i46@legion    | INFO:     127.0.0.1:35416 - "GET /readyz HTTP/1.1" 200 OK
-^Cfortis@legion:~/work/docker_kubernetes$ docker service scale mystack_app=5
-mystack_app scaled to 5
-overall progress: 5 out of 5 tasks 
-1/5: running   [==================================================>] 
-2/5: running   [==================================================>] 
-3/5: running   [==================================================>] 
-4/5: running   [==================================================>] 
-5/5: running   [==================================================>] 
-verify: Service mystack_app converged 
-fortis@legion:~/work/docker_kubernetes$ docker stack services mystack
-ID             NAME            MODE         REPLICAS   IMAGE               PORTS
-vn93w4e9rm8n   mystack_app     replicated   5/5        course-app:latest   *:8080->8080/tcp
-rty5k84kjpwm   mystack_redis   replicated   1/1        redis:7-alpine      
-fortis@legion:~/work/docker_kubernetes$ docker service scale mystack_app=2
-mystack_app scaled to 2
-overall progress: 2 out of 2 tasks 
-1/2: running   [==================================================>] 
-2/2: running   [==================================================>] 
-verify: Service mystack_app converged 
-fortis@legion:~/work/docker_kubernetes$ docker stack services mystack
-ID             NAME            MODE         REPLICAS   IMAGE               PORTS
-vn93w4e9rm8n   mystack_app     replicated   2/2        course-app:latest   *:8080->8080/tcp
-rty5k84kjpwm   mystack_redis   replicated   1/1        redis:7-alpine      
-fortis@legion:~/work/docker_kubernetes$ docker ps
-CONTAINER ID   IMAGE                 COMMAND                  CREATED         STATUS                   PORTS      NAMES
-da53196ac423   course-app:latest     "uvicorn src.main:ap…"   4 minutes ago   Up 4 minutes (healthy)   8080/tcp   mystack_app.1.rarxdzambvx96dg1v3hjtjiy2
-266c5b778710   course-app:latest     "uvicorn src.main:ap…"   4 minutes ago   Up 4 minutes (healthy)   8080/tcp   mystack_app.2.i42tgxwa1i46v9vo6u0sghl0f
-6b49ab768355   redis:7-alpine        "docker-entrypoint.s…"   4 minutes ago   Up 4 minutes (healthy)   6379/tcp   mystack_redis.1.rvr7vdgw8i493827izjad3olw
-d43e6ab04dde   custombuild-builder   "python -m builder"      4 weeks ago     Up 2 days                           custombuild-builder-1
-ac8d1cae3af3   redis:7.4.2-alpine    "docker-entrypoint.s…"   4 weeks ago     Up 2 days                6379/tcp   custombuild-redis-1
-fortis@legion:~/work/docker_kubernetes$ docker kill da53196ac423
-da53196ac423
-fortis@legion:~/work/docker_kubernetes$ docker stack ps mystack
-ID             NAME                IMAGE               NODE      DESIRED STATE   CURRENT STATE           ERROR                         PORTS
-4sp7pba3sp4u   mystack_app.1       course-app:latest   legion    Ready           Ready 1 second ago                                    
-rarxdzambvx9    \_ mystack_app.1   course-app:latest   legion    Shutdown        Failed 3 seconds ago    "task: non-zero exit (137)"   
-8bg35g6fnbxs    \_ mystack_app.1   course-app:latest   legion    Shutdown        Failed 5 minutes ago    "task: non-zero exit (3)"     
-i42tgxwa1i46   mystack_app.2       course-app:latest   legion    Running         Running 5 minutes ago                                 
-ipczd13g01m7    \_ mystack_app.2   course-app:latest   legion    Shutdown        Failed 5 minutes ago    "task: non-zero exit (3)"     
-rvr7vdgw8i49   mystack_redis.1     redis:7-alpine      legion    Running         Running 5 minutes ago                                 
-fortis@legion:~/work/docker_kubernetes$ docker stack services mystack
-ID             NAME            MODE         REPLICAS   IMAGE               PORTS
-vn93w4e9rm8n   mystack_app     replicated   2/2        course-app:latest   *:8080->8080/tcp
-rty5k84kjpwm   mystack_redis   replicated   1/1        redis:7-alpine
+fortis@legion:~/work/docker_kubernetes$ kubectl apply -f k8s/deployment.yaml
+deployment.apps/course-app created
+fortis@legion:~/work/docker_kubernetes$ kubectl apply -f k8s/service.yaml
+service/course-app created
+fortis@legion:~/work/docker_kubernetes$ kubectl get pods -w
+NAME                         READY   STATUS    RESTARTS   AGE
+course-app-98dfdbccf-fdr5n   0/1     Running   0          17s
+course-app-98dfdbccf-mgptl   0/1     Running   0          17s
+course-app-98dfdbccf-mgptl   1/1     Running   0          24s
+course-app-98dfdbccf-fdr5n   1/1     Running   0          25s
+^Cfortis@legion:~/work/docker_kubernetes$ kubectl get deployments
+NAME         READY   UP-TO-DATE   AVAILABLE   AGE
+course-app   2/2     2            2           4m16s
+fortis@legion:~/work/docker_kubernetes$ kubectl get pods
+NAME                         READY   STATUS    RESTARTS   AGE
+course-app-98dfdbccf-fdr5n   1/1     Running   0          4m21s
+course-app-98dfdbccf-mgptl   1/1     Running   0          4m21s
+fortis@legion:~/work/docker_kubernetes$ kubectl get services
+NAME         TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)          AGE
+course-app   NodePort    10.43.16.122   <none>        8080:30080/TCP   4m26s
+kubernetes   ClusterIP   10.43.0.1      <none>        443/TCP          16d
+fortis@legion:~/work/docker_kubernetes$ nano k8s/deployment.yaml
+fortis@legion:~/work/docker_kubernetes$ ^C
+fortis@legion:~/work/docker_kubernetes$ kubectl apply -f k8s/deployment.yaml
+deployment.apps/course-app configured
+fortis@legion:~/work/docker_kubernetes$ kubectl rollout status deployment/course-app
+deployment "course-app" successfully rolled out
+fortis@legion:~/work/docker_kubernetes$ kubectl get deployments
+NAME         READY   UP-TO-DATE   AVAILABLE   AGE
+course-app   4/4     4            4           17m
+fortis@legion:~/work/docker_kubernetes$ kubectl get pods
+NAME                         READY   STATUS    RESTARTS   AGE
+course-app-98dfdbccf-4m7jl   1/1     Running   0          7m4s
+course-app-98dfdbccf-fdr5n   1/1     Running   0          17m
+course-app-98dfdbccf-mgptl   1/1     Running   0          17m
+course-app-98dfdbccf-vdjx8   1/1     Running   0          7m4s
+fortis@legion:~/work/docker_kubernetes$ 
