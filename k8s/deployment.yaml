@@ -5,7 +5,9 @@ metadata:
   labels:
     app: course-app
 spec:
-  replicas: 4
+  replicas: 10
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: course-app
@@ -19,11 +21,9 @@ spec:
           image: fortisoff/course-app:1.0
           ports:
             - containerPort: 8080
-          env:
-            - name: APP_STORE
-              value: "sqlite"
-            - name: APP_DB_PATH
-              value: "/tmp/app.db"
+          envFrom:
+            - configMapRef:
+                name: course-app-config
           readinessProbe:
             httpGet:
               path: /readyz

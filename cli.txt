@@ -1,80 +1,462 @@
-fortis@legion:~/work/docker_kubernetes$ docker login
-Authenticating with existing credentials... [Username: fortisoff]
-
-i Info → To login with a different account, run 'docker logout' followed by 'docker login'
-
-
-Login Succeeded
-fortis@legion:~/work/docker_kubernetes$ docker build -t fortisoff/course-app:1.0 .
-[+] Building 1.3s (11/11) FINISHED                                                                                                                                       docker:default
- => [internal] load build definition from Dockerfile                                                                                                                               0.0s
- => => transferring dockerfile: 274B                                                                                                                                               0.0s
- => [internal] load metadata for docker.io/library/python:3.12-slim                                                                                                                1.3s
- => [auth] library/python:pull token for registry-1.docker.io                                                                                                                      0.0s
- => [internal] load .dockerignore                                                                                                                                                  0.0s
- => => transferring context: 2B                                                                                                                                                    0.0s
- => [1/5] FROM docker.io/library/python:3.12-slim@sha256:46cb7cc2877e60fbd5e21a9ae6115c30ace7a077b9f8772da879e4590c18c2e3                                                          0.0s
- => [internal] load build context                                                                                                                                                  0.0s
- => => transferring context: 24.68kB                                                                                                                                               0.0s
- => CACHED [2/5] WORKDIR /app                                                                                                                                                      0.0s
- => CACHED [3/5] COPY course-app/requirements.txt .                                                                                                                                0.0s
- => CACHED [4/5] RUN pip install --no-cache-dir -r requirements.txt                                                                                                                0.0s
- => CACHED [5/5] COPY course-app/src ./src                                                                                                                                         0.0s
- => exporting to image                                                                                                                                                             0.0s
- => => exporting layers                                                                                                                                                            0.0s
- => => writing image sha256:1a606b507a8ec437608fb40387a833594b06757f57bfdba39073527893fbeae2                                                                                       0.0s
- => => naming to docker.io/fortisoff/course-app:1.0                                                                                                                                0.0s
-fortis@legion:~/work/docker_kubernetes$ docker images | grep course-app
-WARNING: This output is designed for human readability. For machine-readable output, please use --format.
-course-app:latest              1a606b507a8e        172MB             0B        
-fortisoff/course-app:1.0       1a606b507a8e        172MB             0B        
-fortis@legion:~/work/docker_kubernetes$ docker push fortisoff/course-app:1.0
-The push refers to repository [docker.io/fortisoff/course-app]
-1951f18fc363: Pushed 
-7a82c2f48a56: Pushed 
-57f63b1b8a6c: Pushed 
-96b0ee764922: Pushed 
-82f7b847f709: Mounted from library/python 
-3a9714186f75: Mounted from library/python 
-e1ed8e09cf5d: Mounted from library/python 
-6d7c150df58d: Mounted from library/python 
-1.0: digest: sha256:a2aabaf073fc4fb984a2c0c3b12cdb8ca0815eb58e06e64ebb9e580071401e24 size: 1992
-
-
+fortis@legion:~/work/docker_kubernetes$ kubectl apply -f k8s/configmap.yaml
+configmap/course-app-config created
 fortis@legion:~/work/docker_kubernetes$ kubectl apply -f k8s/deployment.yaml
 deployment.apps/course-app created
 fortis@legion:~/work/docker_kubernetes$ kubectl apply -f k8s/service.yaml
 service/course-app created
-fortis@legion:~/work/docker_kubernetes$ kubectl get pods -w
-NAME                         READY   STATUS    RESTARTS   AGE
-course-app-98dfdbccf-fdr5n   0/1     Running   0          17s
-course-app-98dfdbccf-mgptl   0/1     Running   0          17s
-course-app-98dfdbccf-mgptl   1/1     Running   0          24s
-course-app-98dfdbccf-fdr5n   1/1     Running   0          25s
-^Cfortis@legion:~/work/docker_kubernetes$ kubectl get deployments
-NAME         READY   UP-TO-DATE   AVAILABLE   AGE
-course-app   2/2     2            2           4m16s
+fortis@legion:~/work/docker_kubernetes$ kubectl rollout status deployment/course-app
+Waiting for deployment "course-app" rollout to finish: 0 of 10 updated replicas are available...
+Waiting for deployment "course-app" rollout to finish: 1 of 10 updated replicas are available...
+Waiting for deployment "course-app" rollout to finish: 2 of 10 updated replicas are available...
+Waiting for deployment "course-app" rollout to finish: 3 of 10 updated replicas are available...
+Waiting for deployment "course-app" rollout to finish: 4 of 10 updated replicas are available...
+Waiting for deployment "course-app" rollout to finish: 5 of 10 updated replicas are available...
+Waiting for deployment "course-app" rollout to finish: 6 of 10 updated replicas are available...
+Waiting for deployment "course-app" rollout to finish: 7 of 10 updated replicas are available...
+Waiting for deployment "course-app" rollout to finish: 8 of 10 updated replicas are available...
+Waiting for deployment "course-app" rollout to finish: 9 of 10 updated replicas are available...
+deployment "course-app" successfully rolled out
 fortis@legion:~/work/docker_kubernetes$ kubectl get pods
-NAME                         READY   STATUS    RESTARTS   AGE
-course-app-98dfdbccf-fdr5n   1/1     Running   0          4m21s
-course-app-98dfdbccf-mgptl   1/1     Running   0          4m21s
-fortis@legion:~/work/docker_kubernetes$ kubectl get services
-NAME         TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)          AGE
-course-app   NodePort    10.43.16.122   <none>        8080:30080/TCP   4m26s
-kubernetes   ClusterIP   10.43.0.1      <none>        443/TCP          16d
+NAME                          READY   STATUS    RESTARTS   AGE
+course-app-74c4945bdd-447rd   1/1     Running   0          19s
+course-app-74c4945bdd-57sfv   1/1     Running   0          19s
+course-app-74c4945bdd-lqqrm   1/1     Running   0          19s
+course-app-74c4945bdd-mvg7s   1/1     Running   0          19s
+course-app-74c4945bdd-qw6lc   1/1     Running   0          19s
+course-app-74c4945bdd-r7jlg   1/1     Running   0          19s
+course-app-74c4945bdd-rtjn4   1/1     Running   0          19s
+course-app-74c4945bdd-sjfks   1/1     Running   0          19s
+course-app-74c4945bdd-t6rhb   1/1     Running   0          19s
+course-app-74c4945bdd-xtgq2   1/1     Running   0          19s
+fortis@legion:~/work/docker_kubernetes$ kubectl get configmap
+NAME                DATA   AGE
+course-app-config   3      35s
+kube-root-ca.crt    1      16d
+fortis@legion:~/work/docker_kubernetes$ kubectl describe configmap course-app-config
+Name:         course-app-config
+Namespace:    default
+Labels:       <none>
+Annotations:  <none>
+
+Data
+====
+APP_DB_PATH:
+----
+/tmp/app.db
+
+APP_MESSAGE:
+----
+Yo from Kubernetes!
+
+APP_STORE:
+----
+sqlite
+
+
+BinaryData
+====
+
+Events:  <none>
+fortis@legion:~/work/docker_kubernetes$ kubectl edit configmap course-app-config
+
+[1]+  Stopped                 kubectl edit configmap course-app-config
+fortis@legion:~/work/docker_kubernetes$ kubectl get pods
+NAME                          READY   STATUS    RESTARTS   AGE
+course-app-74c4945bdd-447rd   1/1     Running   0          2m10s
+course-app-74c4945bdd-57sfv   1/1     Running   0          2m10s
+course-app-74c4945bdd-lqqrm   1/1     Running   0          2m10s
+course-app-74c4945bdd-mvg7s   1/1     Running   0          2m10s
+course-app-74c4945bdd-qw6lc   1/1     Running   0          2m10s
+course-app-74c4945bdd-r7jlg   1/1     Running   0          2m10s
+course-app-74c4945bdd-rtjn4   1/1     Running   0          2m10s
+course-app-74c4945bdd-sjfks   1/1     Running   0          2m10s
+course-app-74c4945bdd-t6rhb   1/1     Running   0          2m10s
+course-app-74c4945bdd-xtgq2   1/1     Running   0          2m10s
+fortis@legion:~/work/docker_kubernetes$ kubectl rollout restart deployment/course-app
+deployment.apps/course-app restarted
+fortis@legion:~/work/docker_kubernetes$ kubectl rollout status deployment/course-app
+Waiting for deployment "course-app" rollout to finish: 3 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 3 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 3 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 3 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 3 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 4 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 6 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 6 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 6 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 6 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 6 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 7 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 7 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 9 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 9 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 9 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 9 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 9 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 2 old replicas are pending termination...
+Waiting for deployment "course-app" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "course-app" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "course-app" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "course-app" rollout to finish: 9 of 10 updated replicas are available...
+deployment "course-app" successfully rolled out
+fortis@legion:~/work/docker_kubernetes$ kubectl get pods
+NAME                          READY   STATUS    RESTARTS   AGE
+course-app-64dd787bd5-2mhfr   1/1     Running   0          80s
+course-app-64dd787bd5-n4zqj   1/1     Running   0          53s
+course-app-64dd787bd5-q42j4   1/1     Running   0          67s
+course-app-64dd787bd5-qbsnk   1/1     Running   0          53s
+course-app-64dd787bd5-qhr57   1/1     Running   0          67s
+course-app-64dd787bd5-wqdcx   1/1     Running   0          80s
+course-app-64dd787bd5-xkzkq   1/1     Running   0          80s
+course-app-64dd787bd5-xqx9g   1/1     Running   0          67s
+course-app-64dd787bd5-xsgfn   1/1     Running   0          39s
+course-app-64dd787bd5-z6kp8   1/1     Running   0          53s
+fortis@legion:~/work/docker_kubernetes$ kubectl exec -it course-app-64dd787bd5-qhr57 -- env | grep APP
+APP_DB_PATH=/tmp/app.db
+APP_MESSAGE=Yo from Kubernetes!
+APP_STORE=sqlite
+COURSE_APP_SERVICE_HOST=10.43.103.89
+COURSE_APP_PORT_8080_TCP_PORT=8080
+COURSE_APP_PORT_8080_TCP_ADDR=10.43.103.89
+COURSE_APP_PORT_8080_TCP=tcp://10.43.103.89:8080
+COURSE_APP_PORT_8080_TCP_PROTO=tcp
+COURSE_APP_SERVICE_PORT=8080
+COURSE_APP_PORT=tcp://10.43.103.89:8080
+
+
+
+fortis@legion:~/work/docker_kubernetes$ docker build -t fortisoff/course-app:2.0 .
+[+] Building 16.1s (11/11) FINISHED                                                                                                                              docker:rancher-desktop
+ => [internal] load build definition from Dockerfile                                                                                                                               0.0s
+ => => transferring dockerfile: 274B                                                                                                                                               0.0s
+ => [internal] load metadata for docker.io/library/python:3.12-slim                                                                                                                3.2s
+ => [auth] library/python:pull token for registry-1.docker.io                                                                                                                      0.0s
+ => [internal] load .dockerignore                                                                                                                                                  0.0s
+ => => transferring context: 2B                                                                                                                                                    0.0s
+ => [1/5] FROM docker.io/library/python:3.12-slim@sha256:46cb7cc2877e60fbd5e21a9ae6115c30ace7a077b9f8772da879e4590c18c2e3                                                          0.1s
+ => => resolve docker.io/library/python:3.12-slim@sha256:46cb7cc2877e60fbd5e21a9ae6115c30ace7a077b9f8772da879e4590c18c2e3                                                          0.0s
+ => [internal] load build context                                                                                                                                                  0.0s
+ => => transferring context: 24.68kB                                                                                                                                               0.0s
+ => [2/5] WORKDIR /app                                                                                                                                                             0.1s
+ => [3/5] COPY course-app/requirements.txt .                                                                                                                                       0.0s
+ => [4/5] RUN pip install --no-cache-dir -r requirements.txt                                                                                                                       9.9s
+ => [5/5] COPY course-app/src ./src                                                                                                                                                0.1s 
+ => exporting to image                                                                                                                                                             2.6s 
+ => => exporting layers                                                                                                                                                            1.9s 
+ => => exporting manifest sha256:8119b049678ac24ac6ce1e39fc7a54ea22e92d39ce58ddcd94180bde3826a9a7                                                                                  0.0s 
+ => => exporting config sha256:68d19767a7e63f5954f1d451fffdb0f080b4a824ffa27b843910df1a36509269                                                                                    0.0s 
+ => => exporting attestation manifest sha256:eaad79b3e69cb6dc2bf0eaa52689af7b6e80e8e12fe96490a979085625398023                                                                      0.0s 
+ => => exporting manifest list sha256:14eaca75f03fa46d0bc9b1d40eade52aa84152116ae3bda48b6f3d4907a95e94                                                                             0.0s
+ => => naming to docker.io/fortisoff/course-app:2.0                                                                                                                                0.0s
+ => => unpacking to docker.io/fortisoff/course-app:2.0                                                                                                                             0.6s
+fortis@legion:~/work/docker_kubernetes$ docker push fortisoff/course-app:2.0
+The push refers to repository [docker.io/fortisoff/course-app]
+4d873bcef452: Layer already exists 
+3531af2bc2a9: Layer already exists 
+6b70d4ad98ed: Pushed 
+27dd1fd3f942: Pushed 
+6b65957341d3: Pushed 
+3fc9d9ab5045: Layer already exists 
+cb8c0a9140ac: Layer already exists 
+403082aa88ab: Pushed 
+a7deacf68898: Pushed 
+2.0: digest: sha256:14eaca75f03fa46d0bc9b1d40eade52aa84152116ae3bda48b6f3d4907a95e94 size: 856
 fortis@legion:~/work/docker_kubernetes$ nano k8s/deployment.yaml
-fortis@legion:~/work/docker_kubernetes$ ^C
 fortis@legion:~/work/docker_kubernetes$ kubectl apply -f k8s/deployment.yaml
 deployment.apps/course-app configured
 fortis@legion:~/work/docker_kubernetes$ kubectl rollout status deployment/course-app
+Waiting for deployment "course-app" rollout to finish: 3 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 3 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 3 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 3 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 4 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 4 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 5 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 5 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 5 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 5 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 6 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 6 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 6 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 6 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 6 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 7 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 7 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 7 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 7 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 7 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 8 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 8 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 8 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 8 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 9 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 9 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 9 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 9 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 9 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 2 old replicas are pending termination...
+Waiting for deployment "course-app" rollout to finish: 2 old replicas are pending termination...
+Waiting for deployment "course-app" rollout to finish: 2 old replicas are pending termination...
+Waiting for deployment "course-app" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "course-app" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "course-app" rollout to finish: 9 of 10 updated replicas are available...
 deployment "course-app" successfully rolled out
-fortis@legion:~/work/docker_kubernetes$ kubectl get deployments
-NAME         READY   UP-TO-DATE   AVAILABLE   AGE
-course-app   4/4     4            4           17m
-fortis@legion:~/work/docker_kubernetes$ kubectl get pods
-NAME                         READY   STATUS    RESTARTS   AGE
-course-app-98dfdbccf-4m7jl   1/1     Running   0          7m4s
-course-app-98dfdbccf-fdr5n   1/1     Running   0          17m
-course-app-98dfdbccf-mgptl   1/1     Running   0          17m
-course-app-98dfdbccf-vdjx8   1/1     Running   0          7m4s
+fortis@legion:~/work/docker_kubernetes$ kubectl get replicasets
+NAME                    DESIRED   CURRENT   READY   AGE
+course-app-64dd787bd5   0         0         0       24m
+course-app-74c4945bdd   0         0         0       26m
+course-app-9b8f97776    10        10        10      71s
+
+
+==========================================================maxSurge: 100% maxUnavailable: 0=====================================================================
+
+fortis@legion:~/work/docker_kubernetes$ nano k8s/deployment.yaml
+fortis@legion:~/work/docker_kubernetes$ nano k8s/deployment.yaml
+fortis@legion:~/work/docker_kubernetes$ kubectl apply -f k8s/deployment.yaml
+deployment.apps/course-app configured
+fortis@legion:~/work/docker_kubernetes$ kubectl rollout status deployment/course-app
+Waiting for deployment "course-app" rollout to finish: 10 old replicas are pending termination...
+Waiting for deployment "course-app" rollout to finish: 10 old replicas are pending termination...
+Waiting for deployment "course-app" rollout to finish: 10 old replicas are pending termination...
+Waiting for deployment "course-app" rollout to finish: 9 old replicas are pending termination...
+Waiting for deployment "course-app" rollout to finish: 9 old replicas are pending termination...
+Waiting for deployment "course-app" rollout to finish: 8 old replicas are pending termination...
+Waiting for deployment "course-app" rollout to finish: 8 old replicas are pending termination...
+Waiting for deployment "course-app" rollout to finish: 8 old replicas are pending termination...
+Waiting for deployment "course-app" rollout to finish: 8 old replicas are pending termination...
+Waiting for deployment "course-app" rollout to finish: 8 old replicas are pending termination...
+Waiting for deployment "course-app" rollout to finish: 7 old replicas are pending termination...
+Waiting for deployment "course-app" rollout to finish: 7 old replicas are pending termination...
+Waiting for deployment "course-app" rollout to finish: 7 old replicas are pending termination...
+Waiting for deployment "course-app" rollout to finish: 4 old replicas are pending termination...
+Waiting for deployment "course-app" rollout to finish: 4 old replicas are pending termination...
+Waiting for deployment "course-app" rollout to finish: 2 old replicas are pending termination...
+Waiting for deployment "course-app" rollout to finish: 2 old replicas are pending termination...
+Waiting for deployment "course-app" rollout to finish: 2 old replicas are pending termination...
+Waiting for deployment "course-app" rollout to finish: 2 old replicas are pending termination...
+Waiting for deployment "course-app" rollout to finish: 1 old replicas are pending termination...
+deployment "course-app" successfully rolled out
+fortis@legion:~/work/docker_kubernetes$
+
+
+==========================================================maxSurge: 0 maxUnavailable: 50%=====================================================================
+
+
+
+fortis@legion:~/work/docker_kubernetes$ nano k8s/deployment.yaml
+fortis@legion:~/work/docker_kubernetes$ kubectl apply -f k8s/deployment.yaml
+deployment.apps/course-app configured
+fortis@legion:~/work/docker_kubernetes$ kubectl rollout status deployment/course-app
+Waiting for deployment "course-app" rollout to finish: 5 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 5 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 5 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 5 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 6 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 6 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 6 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 6 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 6 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 7 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 7 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 7 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 9 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 9 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 5 of 10 updated replicas are available...
+Waiting for deployment "course-app" rollout to finish: 6 of 10 updated replicas are available...
+Waiting for deployment "course-app" rollout to finish: 7 of 10 updated replicas are available...
+Waiting for deployment "course-app" rollout to finish: 8 of 10 updated replicas are available...
+Waiting for deployment "course-app" rollout to finish: 9 of 10 updated replicas are available...
+deployment "course-app" successfully rolled out
+
+==========================================================maxSurge: 1 maxUnavailable: 0======================================================================
+
+
+fortis@legion:~/work/docker_kubernetes$ nano k8s/deployment.yaml
+fortis@legion:~/work/docker_kubernetes$ kubectl apply -f k8s/deployment.yaml
+deployment.apps/course-app configured
+fortis@legion:~/work/docker_kubernetes$ kubectl rollout status deployment/course-app
+Waiting for deployment "course-app" rollout to finish: 1 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 1 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 2 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 2 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 2 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 3 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 3 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 3 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 4 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 4 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 4 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 5 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 5 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 6 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 6 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 6 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 6 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 7 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 7 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 7 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 8 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 8 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 8 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 9 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 9 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 9 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "course-app" rollout to finish: 1 old replicas are pending termination...
+deployment "course-app" successfully rolled out
+
+
+==========================================================maxSurge: 25% maxUnavailable: 25%======================================================================
+
+
+fortis@legion:~/work/docker_kubernetes$ nano k8s/deployment.yaml
+fortis@legion:~/work/docker_kubernetes$ nano k8s/deployment.yaml
+fortis@legion:~/work/docker_kubernetes$ kubectl apply -f k8s/deployment.yaml
+deployment.apps/course-app configured
+fortis@legion:~/work/docker_kubernetes$ kubectl rollout status deployment/course-app
+Waiting for deployment "course-app" rollout to finish: 5 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 5 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 5 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 5 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 5 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 6 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 6 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 8 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 8 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 8 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 8 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 9 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 9 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 9 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 9 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 3 old replicas are pending termination...
+Waiting for deployment "course-app" rollout to finish: 3 old replicas are pending termination...
+Waiting for deployment "course-app" rollout to finish: 3 old replicas are pending termination...
+Waiting for deployment "course-app" rollout to finish: 2 old replicas are pending termination...
+Waiting for deployment "course-app" rollout to finish: 2 old replicas are pending termination...
+Waiting for deployment "course-app" rollout to finish: 8 of 10 updated replicas are available...
+Waiting for deployment "course-app" rollout to finish: 9 of 10 updated replicas are available...
+deployment "course-app" successfully rolled out
 fortis@legion:~/work/docker_kubernetes$ 
+
+
+
+==========================================================Recreate======================================================================
+
+
+fortis@legion:~/work/docker_kubernetes$ kubectl get pods -w
+NAME                         READY   STATUS    RESTARTS   AGE
+course-app-9b8f97776-28j96   1/1     Running   0          10m
+course-app-9b8f97776-45r8w   1/1     Running   0          10m
+course-app-9b8f97776-cbr99   1/1     Running   0          10m
+course-app-9b8f97776-clm77   1/1     Running   0          10m
+course-app-9b8f97776-cqmst   1/1     Running   0          10m
+course-app-9b8f97776-ftnjw   1/1     Running   0          10m
+course-app-9b8f97776-md7zc   1/1     Running   0          10m
+course-app-9b8f97776-mh5cw   1/1     Running   0          10m
+course-app-9b8f97776-p656l   1/1     Running   0          10m
+course-app-9b8f97776-xbpkx   1/1     Running   0          10m
+course-app-9b8f97776-28j96   1/1     Terminating   0          10m
+course-app-9b8f97776-45r8w   1/1     Terminating   0          10m
+course-app-9b8f97776-mh5cw   1/1     Terminating   0          10m
+course-app-9b8f97776-cbr99   1/1     Terminating   0          10m
+course-app-9b8f97776-xbpkx   1/1     Terminating   0          10m
+course-app-9b8f97776-clm77   1/1     Terminating   0          10m
+course-app-9b8f97776-cqmst   1/1     Terminating   0          10m
+course-app-9b8f97776-ftnjw   1/1     Terminating   0          10m
+course-app-9b8f97776-p656l   1/1     Terminating   0          10m
+course-app-9b8f97776-md7zc   1/1     Terminating   0          10m
+course-app-9b8f97776-28j96   1/1     Terminating   0          10m
+course-app-9b8f97776-cqmst   1/1     Terminating   0          10m
+course-app-9b8f97776-mh5cw   1/1     Terminating   0          10m
+course-app-9b8f97776-cbr99   1/1     Terminating   0          10m
+course-app-9b8f97776-md7zc   1/1     Terminating   0          10m
+course-app-9b8f97776-clm77   1/1     Terminating   0          10m
+course-app-9b8f97776-p656l   1/1     Terminating   0          10m
+course-app-9b8f97776-45r8w   1/1     Terminating   0          10m
+course-app-9b8f97776-ftnjw   1/1     Terminating   0          10m
+course-app-9b8f97776-xbpkx   1/1     Terminating   0          10m
+course-app-9b8f97776-28j96   0/1     Completed     0          10m
+course-app-9b8f97776-28j96   0/1     Completed     0          10m
+course-app-9b8f97776-28j96   0/1     Completed     0          10m
+course-app-9b8f97776-45r8w   0/1     Completed     0          10m
+course-app-9b8f97776-md7zc   0/1     Completed     0          10m
+course-app-9b8f97776-xbpkx   0/1     Completed     0          10m
+course-app-9b8f97776-ftnjw   0/1     Completed     0          10m
+course-app-9b8f97776-cbr99   0/1     Completed     0          11m
+course-app-9b8f97776-p656l   0/1     Completed     0          10m
+course-app-9b8f97776-mh5cw   0/1     Completed     0          10m
+course-app-9b8f97776-cqmst   0/1     Completed     0          10m
+course-app-9b8f97776-clm77   0/1     Completed     0          11m
+course-app-9b8f97776-cbr99   0/1     Completed     0          11m
+course-app-9b8f97776-cbr99   0/1     Completed     0          11m
+course-app-9b8f97776-xbpkx   0/1     Completed     0          11m
+course-app-9b8f97776-xbpkx   0/1     Completed     0          11m
+course-app-9b8f97776-ftnjw   0/1     Completed     0          10m
+course-app-9b8f97776-ftnjw   0/1     Completed     0          10m
+course-app-9b8f97776-clm77   0/1     Completed     0          11m
+course-app-9b8f97776-clm77   0/1     Completed     0          11m
+course-app-9b8f97776-mh5cw   0/1     Completed     0          10m
+course-app-9b8f97776-mh5cw   0/1     Completed     0          10m
+course-app-9b8f97776-cqmst   0/1     Completed     0          10m
+course-app-9b8f97776-cqmst   0/1     Completed     0          10m
+course-app-9b8f97776-md7zc   0/1     Completed     0          11m
+course-app-9b8f97776-md7zc   0/1     Completed     0          11m
+course-app-9b8f97776-45r8w   0/1     Completed     0          11m
+course-app-9b8f97776-45r8w   0/1     Completed     0          11m
+course-app-9b8f97776-p656l   0/1     Completed     0          10m
+course-app-9b8f97776-p656l   0/1     Completed     0          10m
+course-app-64dd787bd5-qwhwd   0/1     Pending       0          0s
+course-app-64dd787bd5-mtljw   0/1     Pending       0          0s
+course-app-64dd787bd5-t49qk   0/1     Pending       0          0s
+course-app-64dd787bd5-qwhwd   0/1     Pending       0          0s
+course-app-64dd787bd5-mtljw   0/1     Pending       0          0s
+course-app-64dd787bd5-t49qk   0/1     Pending       0          0s
+course-app-64dd787bd5-f4t74   0/1     Pending       0          0s
+course-app-64dd787bd5-sctnc   0/1     Pending       0          0s
+course-app-64dd787bd5-fgbs2   0/1     Pending       0          0s
+course-app-64dd787bd5-gwn4c   0/1     Pending       0          0s
+course-app-64dd787bd5-f4t74   0/1     Pending       0          0s
+course-app-64dd787bd5-j2s2c   0/1     Pending       0          0s
+course-app-64dd787bd5-dx5v9   0/1     Pending       0          0s
+course-app-64dd787bd5-ff7fw   0/1     Pending       0          0s
+course-app-64dd787bd5-qwhwd   0/1     ContainerCreating   0          0s
+course-app-64dd787bd5-sctnc   0/1     Pending             0          0s
+course-app-64dd787bd5-gwn4c   0/1     Pending             0          0s
+course-app-64dd787bd5-fgbs2   0/1     Pending             0          0s
+course-app-64dd787bd5-j2s2c   0/1     Pending             0          0s
+course-app-64dd787bd5-dx5v9   0/1     Pending             0          0s
+course-app-64dd787bd5-ff7fw   0/1     Pending             0          0s
+course-app-64dd787bd5-mtljw   0/1     ContainerCreating   0          0s
+course-app-64dd787bd5-t49qk   0/1     ContainerCreating   0          0s
+course-app-64dd787bd5-gwn4c   0/1     ContainerCreating   0          0s
+course-app-64dd787bd5-ff7fw   0/1     ContainerCreating   0          0s
+course-app-64dd787bd5-fgbs2   0/1     ContainerCreating   0          0s
+course-app-64dd787bd5-f4t74   0/1     ContainerCreating   0          0s
+course-app-64dd787bd5-sctnc   0/1     ContainerCreating   0          0s
+course-app-64dd787bd5-j2s2c   0/1     ContainerCreating   0          0s
+course-app-64dd787bd5-dx5v9   0/1     ContainerCreating   0          0s
+course-app-64dd787bd5-f4t74   0/1     Running             0          2s
+course-app-64dd787bd5-gwn4c   0/1     Running             0          3s
+course-app-64dd787bd5-mtljw   0/1     Running             0          3s
+course-app-64dd787bd5-qwhwd   0/1     Running             0          3s
+course-app-64dd787bd5-j2s2c   0/1     Running             0          3s
+course-app-64dd787bd5-t49qk   0/1     Running             0          3s
+course-app-64dd787bd5-fgbs2   0/1     Running             0          4s
+course-app-64dd787bd5-ff7fw   0/1     Running             0          4s
+course-app-64dd787bd5-dx5v9   0/1     Running             0          5s
+course-app-64dd787bd5-sctnc   0/1     Running             0          5s
+course-app-64dd787bd5-qwhwd   1/1     Running             0          6s
+course-app-64dd787bd5-t49qk   1/1     Running             0          6s
+course-app-64dd787bd5-dx5v9   1/1     Running             0          7s
+course-app-64dd787bd5-sctnc   1/1     Running             0          7s
+course-app-64dd787bd5-ff7fw   1/1     Running             0          7s
+course-app-64dd787bd5-fgbs2   1/1     Running             0          7s
+course-app-64dd787bd5-f4t74   1/1     Running             0          16s
+course-app-64dd787bd5-mtljw   1/1     Running             0          16s
+course-app-64dd787bd5-gwn4c   1/1     Running             0          16s
+course-app-64dd787bd5-j2s2c   1/1     Running             0          16s
+
+
+fortis@legion:~/work/docker_kubernetes$ while true; do curl -s -o /dev/null -w "%{http_code} " http://localhost:30080/readyz; sleep 0.3; done
+200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 000 000 000 000 000 000 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200
