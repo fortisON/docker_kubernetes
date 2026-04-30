@@ -1,0 +1,80 @@
+fortis@legion:~/work/docker_kubernetes$ docker login
+Authenticating with existing credentials... [Username: fortisoff]
+
+i Info → To login with a different account, run 'docker logout' followed by 'docker login'
+
+
+Login Succeeded
+fortis@legion:~/work/docker_kubernetes$ docker build -t fortisoff/course-app:1.0 .
+[+] Building 1.3s (11/11) FINISHED                                                                                                                                       docker:default
+ => [internal] load build definition from Dockerfile                                                                                                                               0.0s
+ => => transferring dockerfile: 274B                                                                                                                                               0.0s
+ => [internal] load metadata for docker.io/library/python:3.12-slim                                                                                                                1.3s
+ => [auth] library/python:pull token for registry-1.docker.io                                                                                                                      0.0s
+ => [internal] load .dockerignore                                                                                                                                                  0.0s
+ => => transferring context: 2B                                                                                                                                                    0.0s
+ => [1/5] FROM docker.io/library/python:3.12-slim@sha256:46cb7cc2877e60fbd5e21a9ae6115c30ace7a077b9f8772da879e4590c18c2e3                                                          0.0s
+ => [internal] load build context                                                                                                                                                  0.0s
+ => => transferring context: 24.68kB                                                                                                                                               0.0s
+ => CACHED [2/5] WORKDIR /app                                                                                                                                                      0.0s
+ => CACHED [3/5] COPY course-app/requirements.txt .                                                                                                                                0.0s
+ => CACHED [4/5] RUN pip install --no-cache-dir -r requirements.txt                                                                                                                0.0s
+ => CACHED [5/5] COPY course-app/src ./src                                                                                                                                         0.0s
+ => exporting to image                                                                                                                                                             0.0s
+ => => exporting layers                                                                                                                                                            0.0s
+ => => writing image sha256:1a606b507a8ec437608fb40387a833594b06757f57bfdba39073527893fbeae2                                                                                       0.0s
+ => => naming to docker.io/fortisoff/course-app:1.0                                                                                                                                0.0s
+fortis@legion:~/work/docker_kubernetes$ docker images | grep course-app
+WARNING: This output is designed for human readability. For machine-readable output, please use --format.
+course-app:latest              1a606b507a8e        172MB             0B        
+fortisoff/course-app:1.0       1a606b507a8e        172MB             0B        
+fortis@legion:~/work/docker_kubernetes$ docker push fortisoff/course-app:1.0
+The push refers to repository [docker.io/fortisoff/course-app]
+1951f18fc363: Pushed 
+7a82c2f48a56: Pushed 
+57f63b1b8a6c: Pushed 
+96b0ee764922: Pushed 
+82f7b847f709: Mounted from library/python 
+3a9714186f75: Mounted from library/python 
+e1ed8e09cf5d: Mounted from library/python 
+6d7c150df58d: Mounted from library/python 
+1.0: digest: sha256:a2aabaf073fc4fb984a2c0c3b12cdb8ca0815eb58e06e64ebb9e580071401e24 size: 1992
+
+
+fortis@legion:~/work/docker_kubernetes$ kubectl apply -f k8s/deployment.yaml
+deployment.apps/course-app created
+fortis@legion:~/work/docker_kubernetes$ kubectl apply -f k8s/service.yaml
+service/course-app created
+fortis@legion:~/work/docker_kubernetes$ kubectl get pods -w
+NAME                         READY   STATUS    RESTARTS   AGE
+course-app-98dfdbccf-fdr5n   0/1     Running   0          17s
+course-app-98dfdbccf-mgptl   0/1     Running   0          17s
+course-app-98dfdbccf-mgptl   1/1     Running   0          24s
+course-app-98dfdbccf-fdr5n   1/1     Running   0          25s
+^Cfortis@legion:~/work/docker_kubernetes$ kubectl get deployments
+NAME         READY   UP-TO-DATE   AVAILABLE   AGE
+course-app   2/2     2            2           4m16s
+fortis@legion:~/work/docker_kubernetes$ kubectl get pods
+NAME                         READY   STATUS    RESTARTS   AGE
+course-app-98dfdbccf-fdr5n   1/1     Running   0          4m21s
+course-app-98dfdbccf-mgptl   1/1     Running   0          4m21s
+fortis@legion:~/work/docker_kubernetes$ kubectl get services
+NAME         TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)          AGE
+course-app   NodePort    10.43.16.122   <none>        8080:30080/TCP   4m26s
+kubernetes   ClusterIP   10.43.0.1      <none>        443/TCP          16d
+fortis@legion:~/work/docker_kubernetes$ nano k8s/deployment.yaml
+fortis@legion:~/work/docker_kubernetes$ ^C
+fortis@legion:~/work/docker_kubernetes$ kubectl apply -f k8s/deployment.yaml
+deployment.apps/course-app configured
+fortis@legion:~/work/docker_kubernetes$ kubectl rollout status deployment/course-app
+deployment "course-app" successfully rolled out
+fortis@legion:~/work/docker_kubernetes$ kubectl get deployments
+NAME         READY   UP-TO-DATE   AVAILABLE   AGE
+course-app   4/4     4            4           17m
+fortis@legion:~/work/docker_kubernetes$ kubectl get pods
+NAME                         READY   STATUS    RESTARTS   AGE
+course-app-98dfdbccf-4m7jl   1/1     Running   0          7m4s
+course-app-98dfdbccf-fdr5n   1/1     Running   0          17m
+course-app-98dfdbccf-mgptl   1/1     Running   0          17m
+course-app-98dfdbccf-vdjx8   1/1     Running   0          7m4s
+fortis@legion:~/work/docker_kubernetes$ 
