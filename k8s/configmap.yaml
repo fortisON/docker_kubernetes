@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: course-app-config
+data:
+  APP_STORE: "sqlite"
+  APP_DB_PATH: "/tmp/app.db"
+  APP_MESSAGE: "Yo from Kubernetes!"
