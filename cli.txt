@@ -1,0 +1,237 @@
+fortis@legion:~/work/docker_kubernetes$ kubectl delete -f k8s/
+configmap "course-app-config" deleted from default namespace
+deployment.apps "course-app" deleted from default namespace
+ingress.networking.k8s.io "course-app" deleted from default namespace
+service "redis" deleted from default namespace
+statefulset.apps "redis" deleted from default namespace
+service "course-app" deleted from default namespace
+fortis@legion:~/work/docker_kubernetes$ helm repo add bitnami https://charts.bitnami.com/bitnami
+"bitnami" has been added to your repositories
+fortis@legion:~/work/docker_kubernetes$ helm repo update
+Hang tight while we grab the latest from your chart repositories...
+...Successfully got an update from the "bitnami" chart repository
+Update Complete. ⎈Happy Helming!⎈
+fortis@legion:~/work/docker_kubernetes$ helm install redis bitnami/redis --set auth.enabled=false --set architecture=standalone
+NAME: redis
+LAST DEPLOYED: Sat May 16 12:02:57 2026
+NAMESPACE: default
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+TEST SUITE: None
+NOTES:
+CHART NAME: redis
+CHART VERSION: 25.5.3
+APP VERSION: 8.6.3
+
+⚠ WARNING: Since August 28th, 2025, only a limited subset of images/charts are available for free.
+    Subscribe to Bitnami Secure Images to receive continued support and security updates.
+    More info at https://bitnami.com and https://github.com/bitnami/containers/issues/83267
+
+** Please be patient while the chart is being deployed **
+
+Redis(R) can be accessed via port 6379 on the following DNS name from within your cluster:
+
+    redis-master.default.svc.cluster.local
+
+To connect to your Redis(R) server:
+
+1. Run a Redis(R) pod that you can use as a client:
+
+   kubectl run --namespace default redis-client --restart='Never'  --image registry-1.docker.io/bitnami/redis:latest --command -- sleep infinity
+
+   Use the following command to attach to the pod:
+
+   kubectl exec --tty -i redis-client \
+   --namespace default -- bash
+
+2. Connect using the Redis(R) CLI:
+   redis-cli -h redis-master
+
+To connect to your database from outside the cluster execute the following commands:
+
+    kubectl port-forward --namespace default svc/redis-master 6379:6379 &
+    redis-cli -h 127.0.0.1 -p 6379
+WARNING: Rolling tag detected (bitnami/redis:latest), please note that it is strongly recommended to avoid using rolling tags in a production environment.
++info https://techdocs.broadcom.com/us/en/vmware-tanzu/bitnami-secure-images/bitnami-secure-images/services/bsi-doc/apps-tutorials-understand-rolling-tags-containers-index.html
+WARNING: Rolling tag detected (bitnami/redis-sentinel:latest), please note that it is strongly recommended to avoid using rolling tags in a production environment.
++info https://techdocs.broadcom.com/us/en/vmware-tanzu/bitnami-secure-images/bitnami-secure-images/services/bsi-doc/apps-tutorials-understand-rolling-tags-containers-index.html
+WARNING: Rolling tag detected (bitnami/redis-exporter:latest), please note that it is strongly recommended to avoid using rolling tags in a production environment.
++info https://techdocs.broadcom.com/us/en/vmware-tanzu/bitnami-secure-images/bitnami-secure-images/services/bsi-doc/apps-tutorials-understand-rolling-tags-containers-index.html
+WARNING: Rolling tag detected (bitnami/os-shell:latest), please note that it is strongly recommended to avoid using rolling tags in a production environment.
++info https://techdocs.broadcom.com/us/en/vmware-tanzu/bitnami-secure-images/bitnami-secure-images/services/bsi-doc/apps-tutorials-understand-rolling-tags-containers-index.html
+WARNING: Rolling tag detected (bitnami/os-shell:latest), please note that it is strongly recommended to avoid using rolling tags in a production environment.
++info https://techdocs.broadcom.com/us/en/vmware-tanzu/bitnami-secure-images/bitnami-secure-images/services/bsi-doc/apps-tutorials-understand-rolling-tags-containers-index.html
+
+WARNING: There are "resources" sections in the chart not set. Using "resourcesPreset" is not recommended for production. For production installations, please set the following values according to your workload needs:
+  - replica.resources
+  - master.resources
++info https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
+fortis@legion:~/work/docker_kubernetes$ kubectl get pods -w
+NAME             READY   STATUS    RESTARTS   AGE
+redis-master-0   0/1     Running   0          21s
+redis-master-0   1/1     Running   0          41s
+^Cfortis@legion:~/work/docker_kubernetes$ kubectl get svc | grep redis
+redis-headless   ClusterIP   None           <none>        6379/TCP   57s
+redis-master     ClusterIP   10.43.165.40   <none>        6379/TCP   57s
+fortis@legion:~/work/docker_kubernetes$ helm template course-app ./helm/course-app
+---
+# Source: course-app/templates/configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: course-app
+  labels:
+    helm.sh/chart: course-app-0.1.0
+    app.kubernetes.io/name: course-app
+    app.kubernetes.io/instance: course-app
+    app.kubernetes.io/version: "1.0"
+    app.kubernetes.io/managed-by: Helm
+data:
+  APP_STORE: "redis"
+  APP_REDIS_URL: "redis://redis-master:6379"
+  APP_MESSAGE: "Yo from Kubernetes!"
+---
+# Source: course-app/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: course-app
+  labels:
+    helm.sh/chart: course-app-0.1.0
+    app.kubernetes.io/name: course-app
+    app.kubernetes.io/instance: course-app
+    app.kubernetes.io/version: "1.0"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: course-app
+    app.kubernetes.io/instance: course-app
+  ports:
+    - port: 8080
+      targetPort: 8080
+---
+# Source: course-app/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: course-app
+  labels:
+    helm.sh/chart: course-app-0.1.0
+    app.kubernetes.io/name: course-app
+    app.kubernetes.io/instance: course-app
+    app.kubernetes.io/version: "1.0"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  replicas: 10
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: course-app
+      app.kubernetes.io/instance: course-app
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: course-app
+        app.kubernetes.io/instance: course-app
+    spec:
+      containers:
+        - name: course-app
+          image: "fortisoff/course-app:1.0"
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: course-app
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            failureThreshold: 1
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            failureThreshold: 3
+---
+# Source: course-app/templates/ingress.yaml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: course-app
+  labels:
+    helm.sh/chart: course-app-0.1.0
+    app.kubernetes.io/name: course-app
+    app.kubernetes.io/instance: course-app
+    app.kubernetes.io/version: "1.0"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - course-app.192-168-5-15.sslip.io
+      secretName: course-app-tls
+  rules:
+    - host: course-app.192-168-5-15.sslip.io
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: course-app
+                port:
+                  number: 8080
+fortis@legion:~/work/docker_kubernetes$ helm install course-app ./helm/course-app
+NAME: course-app
+LAST DEPLOYED: Sat May 16 12:04:18 2026
+NAMESPACE: default
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+TEST SUITE: None
+fortis@legion:~/work/docker_kubernetes$ helm list
+NAME            NAMESPACE       REVISION        UPDATED                                         STATUS          CHART                   APP VERSION
+course-app      default         1               2026-05-16 12:04:18.13269609 +0300 EEST         deployed        course-app-0.1.0        1.0
+redis           default         1               2026-05-16 12:02:57.510123285 +0300 EEST        deployed        redis-25.5.3            8.6.3
+fortis@legion:~/work/docker_kubernetes$ kubectl get pods,svc,ingress
+NAME                              READY   STATUS    RESTARTS   AGE
+pod/course-app-6f6b7475b9-6z7th   1/1     Running   0          17s
+pod/course-app-6f6b7475b9-bf92t   1/1     Running   0          17s
+pod/course-app-6f6b7475b9-bthd4   1/1     Running   0          17s
+pod/course-app-6f6b7475b9-c5lgp   1/1     Running   0          17s
+pod/course-app-6f6b7475b9-g6z7q   1/1     Running   0          17s
+pod/course-app-6f6b7475b9-ltnqt   1/1     Running   0          17s
+pod/course-app-6f6b7475b9-nr5q9   1/1     Running   0          17s
+pod/course-app-6f6b7475b9-sdtsj   1/1     Running   0          17s
+pod/course-app-6f6b7475b9-w28vf   1/1     Running   0          17s
+pod/course-app-6f6b7475b9-zv27m   1/1     Running   0          17s
+pod/redis-master-0                1/1     Running   0          97s
+
+NAME                     TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)    AGE
+service/course-app       ClusterIP   10.43.193.203   <none>        8080/TCP   17s
+service/kubernetes       ClusterIP   10.43.0.1       <none>        443/TCP    31d
+service/redis-headless   ClusterIP   None            <none>        6379/TCP   98s
+service/redis-master     ClusterIP   10.43.165.40    <none>        6379/TCP   98s
+
+NAME                                   CLASS     HOSTS                              ADDRESS        PORTS     AGE
+ingress.networking.k8s.io/course-app   traefik   course-app.192-168-5-15.sslip.io   192.168.5.15   80, 443   17s
+fortis@legion:~/work/docker_kubernetes$ kubectl exec deploy/course-app -- env | grep APP_REDIS_URL
+APP_REDIS_URL=redis://redis-master:6379
+fortis@legion:~/work/docker_kubernetes$ kubectl exec -it redis-master-0 -- redis-cli keys '*'
+1) "messages:ids"
+2) "messages:seq"
+3) "counters:visits"
+4) "message:3"
+5) "message:1"
+6) "message:2"
