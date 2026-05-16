@@ -1,0 +1,106 @@
+fortis@legion:~/work/docker_kubernetes$ kubectl get sc
+NAME                   PROVISIONER             RECLAIMPOLICY   VOLUMEBINDINGMODE      ALLOWVOLUMEEXPANSION   AGE
+local-path (default)   rancher.io/local-path   Delete          WaitForFirstConsumer   false                  31d
+fortis@legion:~/work/docker_kubernetes$ kubectl apply -f k8s/
+configmap/course-app-config unchanged
+deployment.apps/course-app unchanged
+ingress.networking.k8s.io/course-app unchanged
+service/redis unchanged
+statefulset.apps/redis configured
+service/course-app unchanged
+fortis@legion:~/work/docker_kubernetes$ kubectl rollout restart deployment/course-app
+deployment.apps/course-app restarted
+fortis@legion:~/work/docker_kubernetes$ kubectl rollout status deployment/course-app
+Waiting for deployment "course-app" rollout to finish: 2 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 2 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 2 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 3 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 3 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 3 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 4 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 4 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 4 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 4 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 4 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 5 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 5 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 5 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 6 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 6 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 6 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 6 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 7 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 7 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 8 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 8 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 8 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 8 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 9 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 9 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 9 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 9 out of 10 new replicas have been updated...
+Waiting for deployment "course-app" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "course-app" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "course-app" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "course-app" rollout to finish: 9 of 10 updated replicas are available...
+deployment "course-app" successfully rolled out
+fortis@legion:~/work/docker_kubernetes$ kubectl get pods,pvc,pv
+NAME                              READY   STATUS    RESTARTS   AGE
+pod/course-app-849c9596bd-8xzvn   1/1     Running   0          68s
+pod/course-app-849c9596bd-9vzlj   1/1     Running   0          81s
+pod/course-app-849c9596bd-bz57g   1/1     Running   0          81s
+pod/course-app-849c9596bd-d7cvg   1/1     Running   0          54s
+pod/course-app-849c9596bd-gxhgx   1/1     Running   0          24s
+pod/course-app-849c9596bd-qgpm6   1/1     Running   0          40s
+pod/course-app-849c9596bd-ql2xp   1/1     Running   0          25s
+pod/course-app-849c9596bd-rsrwg   1/1     Running   0          54s
+pod/course-app-849c9596bd-srnw7   1/1     Running   0          68s
+pod/course-app-849c9596bd-t85k6   1/1     Running   0          39s
+pod/redis-0                       1/1     Running   0          9m4s
+
+NAME                                       STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/redis-data-redis-0   Bound    pvc-2f969172-b57d-4af6-ab38-41299bd44429   1Gi        RWO            local-path     <unset>                 14m
+
+NAME                                                        CAPACITY   ACCESS MODES   RECLAIM POLICY   STATUS   CLAIM                        STORAGECLASS   VOLUMEATTRIBUTESCLASS   REASON   AGE
+persistentvolume/pvc-2f969172-b57d-4af6-ab38-41299bd44429   1Gi        RWO            Delete           Bound    default/redis-data-redis-0   local-path     <unset>                          14m
+fortis@legion:~/work/docker_kubernetes$ kubectl exec deploy/course-app -- env | grep APP_STORE
+APP_STORE=redis
+fortis@legion:~/work/docker_kubernetes$ kubectl exec redis-0 -- redis-cli keys '*'
+counters:visits
+message:2
+message:3
+message:1
+messages:ids
+messages:seq
+fortis@legion:~/work/docker_kubernetes$ kubectl exec redis-0 -- redis-cli lrange messages:ids 0 -1
+3
+2
+1
+fortis@legion:~/work/docker_kubernetes$ kubectl delete pod redis-0
+pod "redis-0" deleted from default namespace
+fortis@legion:~/work/docker_kubernetes$ kubectl get pods -w
+NAME                          READY   STATUS    RESTARTS   AGE
+course-app-849c9596bd-8xzvn   0/1     Running   0          2m12s
+course-app-849c9596bd-9vzlj   1/1     Running   0          2m25s
+course-app-849c9596bd-bz57g   1/1     Running   0          2m25s
+course-app-849c9596bd-d7cvg   1/1     Running   0          118s
+course-app-849c9596bd-gxhgx   1/1     Running   0          88s
+course-app-849c9596bd-qgpm6   1/1     Running   0          104s
+course-app-849c9596bd-ql2xp   1/1     Running   0          89s
+course-app-849c9596bd-rsrwg   1/1     Running   0          118s
+course-app-849c9596bd-srnw7   0/1     Running   0          2m12s
+course-app-849c9596bd-t85k6   1/1     Running   0          103s
+redis-0                       1/1     Running   0          7s
+course-app-849c9596bd-8xzvn   1/1     Running   0          2m15s
+course-app-849c9596bd-srnw7   1/1     Running   0          2m15s
+^Cfortis@legion:~/work/docker_kuberneteskubectl exec redis-0 -- redis-cli keys '*'*'
+message:3
+counters:visits
+message:2
+message:1
+messages:seq
+messages:ids
+fortis@legion:~/work/docker_kubernetes$ kubectl exec redis-0 -- redis-cli lrange messages:ids 0 -1
+3
+2
+1
