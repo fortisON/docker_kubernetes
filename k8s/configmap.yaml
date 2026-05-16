@@ -3,6 +3,6 @@ kind: ConfigMap
 metadata:
   name: course-app-config
 data:
-  APP_STORE: "sqlite"
-  APP_DB_PATH: "/tmp/app.db"
+  APP_STORE: "redis"
+  APP_REDIS_URL: "redis://redis:6379"
   APP_MESSAGE: "Yo from Kubernetes!"
