@@ -1,0 +1,23 @@
+# Dragonfly instance, managed by the Dragonfly Operator (operator pattern).
+# CRD: group=dragonflydb.io, version=v1alpha1, kind=Dragonfly, plural=dragonflies
+# The operator creates a Service named after this resource ("dragonfly")
+# listening on the Redis port 6379, reachable as dragonfly.default.svc.cluster.local.
+apiVersion: dragonflydb.io/v1alpha1
+kind: Dragonfly
+metadata:
+  name: dragonfly
+  labels:
+    app: dragonfly
+spec:
+  # 1 master + 1 replica with automatic failover handled by the operator.
+  replicas: 2
+  # image is optional — the operator uses its tested default when omitted.
+  # Pin it explicitly if you need a specific version, e.g.:
+  # image: docker.dragonflydb.io/dragonflydb/dragonfly:v1.34.2
+  resources:
+    requests:
+      cpu: 250m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi

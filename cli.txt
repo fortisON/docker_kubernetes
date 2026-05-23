@@ -1,0 +1,190 @@
+fortis@legion:~/work/docker_kubernetes$ helm install dragonfly-operator oci://ghcr.io/dragonflydb/dragonfly-operator/helm/dragonfly-operator --version v1.5.0 --namespace dragonfly-operator-system --create-namespace
+Pulled: ghcr.io/dragonflydb/dragonfly-operator/helm/dragonfly-operator:v1.5.0
+Digest: sha256:dd0656cdc1dc461e73336c88db5b664446621cdbcc65f0c44a184a4d34fe7c4c
+NAME: dragonfly-operator
+LAST DEPLOYED: Sat May 23 21:25:27 2026
+NAMESPACE: dragonfly-operator-system
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+fortis@legion:~/work/docker_kubernetes$ kubectl rollout status deployment/dragonfly-operator -n dragonfly-operator-system
+Waiting for deployment "dragonfly-operator" rollout to finish: 0 of 1 updated replicas are available...
+deployment "dragonfly-operator" successfully rolled out
+fortis@legion:~/work/docker_kubernetes$ kubectl api-resources | grep dragonfly
+dragonflies                                      dragonflydb.io/v1alpha1             true         Dragonfly
+fortis@legion:~/work/docker_kubernetes$ kubectl explain dragonfly.spec
+GROUP:      dragonflydb.io
+KIND:       Dragonfly
+VERSION:    v1alpha1
+
+FIELD: spec <Object>
+
+
+DESCRIPTION:
+    DragonflySpec defines the desired state of Dragonfly
+
+FIELDS:
+  aclFromSecret <Object>
+    (Optional) Acl file Secret to pass to the container
+
+  additionalContainers  <[]Object>
+    (Optional) Additional containers to add to dragonflycluster. Replace
+    container on name collision.
+
+  additionalVolumes     <[]Object>
+    (Optional) Additional volumes to add to dragonflycluster. Replace volume on
+    name collision.
+
+  affinity      <Object>
+    (Optional) Dragonfly pod affinity
+
+  annotations   <map[string]string>
+    (Optional) Annotations to add to the Dragonfly pods.
+
+  args  <[]string>
+    (Optional) Dragonfly container args to pass to the container
+    Refer to the Dragonfly documentation for the list of supported args
+
+  authentication        <Object>
+    (Optional) Dragonfly Authentication mechanism
+
+  containerSecurityContext      <Object>
+    (Optional) Dragonfly container security context
+
+  enableReplicationReadinessGate        <boolean>
+    (Optional) When enabled, adds a custom readiness gate to pods that prevents
+    them from being considered Ready until replication is fully synced.
+    Protects against data loss during external node drains.
+    WARNING: Enabling this on an existing cluster will trigger a rolling update.
+
+  env   <[]Object>
+    (Optional) Env variables to add to the Dragonfly pods.
+
+  image <string>
+    Image is the Dragonfly image to use
+
+  imagePullPolicy       <string>
+    (Optional) imagePullPolicy to set to Dragonfly, default is Always
+
+  imagePullSecrets      <[]Object>
+    (Optional) imagePullSecrets to set to Dragonfly
+
+  initContainers        <[]Object>
+    (Optional) Dragonfly pod init containers
+
+  labels        <map[string]string>
+    (Optional) Labels to add to the Dragonfly pods.
+
+  memcachedPort <integer>
+    (Optional) Dragonfly memcached port
+
+  networkPolicyEnabled  <boolean>
+    (Optional) Whether to create a NetworkPolicy for this Dragonfly instance.
+    The NetworkPolicy restricts admin port access to operator and peer pods
+    only.
+    Defaults to true.
+
+  nodeSelector  <map[string]string>
+    (Optional) Dragonfly pod node selector
+
+  ownedObjectsMetadata  <Object>
+    (Optional) Dragonfly direct child resources additional annotations and
+    labels
+
+  pdb   <Object>
+    (Optional) Dragonfly Pod Disruption Budget configuration
+
+  podSecurityContext    <Object>
+    (Optional) Dragonfly pod security context
+
+  priorityClassName     <string>
+    (Optional) Dragonfly pod priority class name
+
+  replicas      <integer>
+    Replicas is the total number of Dragonfly instances including the master
+
+  resources     <Object>
+    (Optional) Dragonfly container resource limits. Any container limits
+    can be specified.
+
+  serviceAccountName    <string>
+    (Optional) Dragonfly pod service account name
+
+  serviceSpec   <Object>
+    (Optional) Dragonfly Service configuration
+
+  skipFSGroup   <boolean>
+    (Optional) Skip Assigning FileSystem Group. Required for platforms such as
+    Openshift that require IDs to not be set, as it injects a fixed randomized
+    ID per namespace into all pods.
+
+  snapshot      <Object>
+    (Optional) Dragonfly Snapshot configuration
+
+  tiering       <Object>
+    (Optional) Dragonfly SSD Tiering configuration
+
+  tlsSecretRef  <Object>
+    (Optional) Dragonfly TLS secret to used for TLS
+    Connections to Dragonfly. Dragonfly instance  must
+    have access to this secret and be in the same namespace
+
+  tolerations   <[]Object>
+    (Optional) Dragonfly pod tolerations
+
+  topologySpreadConstraints     <[]Object>
+    (Optional) Dragonfly pod topologySpreadConstraints
+
+
+fortis@legion:~/work/docker_kubernetes$ kubectl apply -f k8s/dragonfly.yaml
+dragonfly.dragonflydb.io/dragonfly created
+fortis@legion:~/work/docker_kubernetes$ kubectl get dragonflies -w
+NAME        PHASE              ROLLING UPDATE   REPLICAS
+dragonfly   ResourcesCreated                    2
+dragonfly   Configuring                         2
+dragonfly   Ready                               2
+^Cfortis@legion:~/work/docker_kuberneteskubectl rollout restart deployment course-apppp
+deployment.apps/course-app restarted
+fortis@legion:~/work/docker_kubernetes$ kubectl rollout status deployment course-app
+Waiting for deployment "course-app" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "course-app" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "course-app" rollout to finish: 1 old replicas are pending termination...
+deployment "course-app" successfully rolled out
+fortis@legion:~/work/docker_kubernetes$ kubectl get pods -l app.kubernetes.io/name=course-app
+NAME                          READY   STATUS    RESTARTS   AGE
+course-app-5b7cf47b8d-brtt6   1/1     Running   0          46s
+course-app-5b7cf47b8d-swpbq   1/1     Running   0          46s
+
+fortis@legion:~/work/docker_kubernetes$ kubectl apply -f k8s/rbac.yaml
+serviceaccount/db-viewer created
+role.rbac.authorization.k8s.io/db-readonly created
+rolebinding.rbac.authorization.k8s.io/db-readonly-binding created
+fortis@legion:~/work/docker_kubernetes$ kubectl get sa db-viewer
+NAME        SECRETS   AGE
+db-viewer   0         7s
+fortis@legion:~/work/docker_kubernetes$ kubectl get role db-readonly
+NAME          CREATED AT
+db-readonly   2026-05-23T18:31:26Z
+fortis@legion:~/work/docker_kubernetes$ kubectl get rolebinding db-readonly-binding
+NAME                  ROLE               AGE
+db-readonly-binding   Role/db-readonly   22s
+fortis@legion:~/work/docker_kubernetes$ kubectl auth can-i list   dragonflies --as=system:serviceaccount:default:db-viewer
+yes
+fortis@legion:~/work/docker_kubernetes$ kubectl auth can-i get    dragonflies --as=system:serviceaccount:default:db-viewer
+yes
+fortis@legion:~/work/docker_kubernetes$ kubectl auth can-i watch  dragonflies --as=system:serviceaccount:default:db-viewer
+yes
+fortis@legion:~/work/docker_kubernetes$ kubectl auth can-i delete dragonflies --as=system:serviceaccount:default:db-viewer
+no
+fortis@legion:~/work/docker_kubernetes$ kubectl auth can-i update dragonflies --as=system:serviceaccount:default:db-viewer
+no
+fortis@legion:~/work/docker_kubernetes$ kubectl exec deploy/course-app -- env | grep APP_REDIS_URL   # redis://dragonfly:6379
+APP_REDIS_URL=redis://dragonfly:6379
+fortis@legion:~/work/docker_kubernetes$ kubectl port-forward svc/course-app 8080:8080
+Forwarding from 127.0.0.1:8080 -> 8080
+Forwarding from [::1]:8080 -> 8080
+Handling connection for 8080
+Handling connection for 8080
+^Cfortis@legion:~/work/docker_kubernetes$ helm uninstall redis
+release "redis" uninstalled
+fortis@legion:~/work/docker_kubernetes$
