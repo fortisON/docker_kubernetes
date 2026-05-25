@@ -1,190 +1,144 @@
-fortis@legion:~/work/docker_kubernetes$ helm install dragonfly-operator oci://ghcr.io/dragonflydb/dragonfly-operator/helm/dragonfly-operator --version v1.5.0 --namespace dragonfly-operator-system --create-namespace
-Pulled: ghcr.io/dragonflydb/dragonfly-operator/helm/dragonfly-operator:v1.5.0
-Digest: sha256:dd0656cdc1dc461e73336c88db5b664446621cdbcc65f0c44a184a4d34fe7c4c
-NAME: dragonfly-operator
-LAST DEPLOYED: Sat May 23 21:25:27 2026
-NAMESPACE: dragonfly-operator-system
-STATUS: deployed
-REVISION: 1
-DESCRIPTION: Install complete
-fortis@legion:~/work/docker_kubernetes$ kubectl rollout status deployment/dragonfly-operator -n dragonfly-operator-system
-Waiting for deployment "dragonfly-operator" rollout to finish: 0 of 1 updated replicas are available...
-deployment "dragonfly-operator" successfully rolled out
-fortis@legion:~/work/docker_kubernetes$ kubectl api-resources | grep dragonfly
-dragonflies                                      dragonflydb.io/v1alpha1             true         Dragonfly
-fortis@legion:~/work/docker_kubernetes$ kubectl explain dragonfly.spec
-GROUP:      dragonflydb.io
-KIND:       Dragonfly
-VERSION:    v1alpha1
+fortis@legion:~$ curl -s https://fluxcd.io/install.sh | sudo bash
+[INFO]  Downloading metadata https://api.github.com/repos/fluxcd/flux2/releases/latest
+[INFO]  Using 2.8.8 as release
+[INFO]  Downloading binary https://github.com/fluxcd/flux2/releases/download/v2.8.8/flux_2.8.8_linux_amd64.tar.gz
+[INFO]  Verifying binary download
+[INFO]  Installing flux to /usr/local/bin/flux
+fortis@legion:~$ flux --version
+flux version 2.8.8
 
-FIELD: spec <Object>
+fortis@legion:~$ flux check --pre
+► checking prerequisites
+✔ Kubernetes 1.34.6+k3s1 >=1.33.0-0
+✔ prerequisites checks passed
+fortis@legion:~$ kubectl get nodes
+NAME                   STATUS   ROLES           AGE   VERSION
+lima-rancher-desktop   Ready    control-plane   40d   v1.34.6+k3s1
 
-
-DESCRIPTION:
-    DragonflySpec defines the desired state of Dragonfly
-
-FIELDS:
-  aclFromSecret <Object>
-    (Optional) Acl file Secret to pass to the container
-
-  additionalContainers  <[]Object>
-    (Optional) Additional containers to add to dragonflycluster. Replace
-    container on name collision.
-
-  additionalVolumes     <[]Object>
-    (Optional) Additional volumes to add to dragonflycluster. Replace volume on
-    name collision.
-
-  affinity      <Object>
-    (Optional) Dragonfly pod affinity
-
-  annotations   <map[string]string>
-    (Optional) Annotations to add to the Dragonfly pods.
-
-  args  <[]string>
-    (Optional) Dragonfly container args to pass to the container
-    Refer to the Dragonfly documentation for the list of supported args
-
-  authentication        <Object>
-    (Optional) Dragonfly Authentication mechanism
-
-  containerSecurityContext      <Object>
-    (Optional) Dragonfly container security context
-
-  enableReplicationReadinessGate        <boolean>
-    (Optional) When enabled, adds a custom readiness gate to pods that prevents
-    them from being considered Ready until replication is fully synced.
-    Protects against data loss during external node drains.
-    WARNING: Enabling this on an existing cluster will trigger a rolling update.
-
-  env   <[]Object>
-    (Optional) Env variables to add to the Dragonfly pods.
-
-  image <string>
-    Image is the Dragonfly image to use
-
-  imagePullPolicy       <string>
-    (Optional) imagePullPolicy to set to Dragonfly, default is Always
-
-  imagePullSecrets      <[]Object>
-    (Optional) imagePullSecrets to set to Dragonfly
-
-  initContainers        <[]Object>
-    (Optional) Dragonfly pod init containers
-
-  labels        <map[string]string>
-    (Optional) Labels to add to the Dragonfly pods.
-
-  memcachedPort <integer>
-    (Optional) Dragonfly memcached port
-
-  networkPolicyEnabled  <boolean>
-    (Optional) Whether to create a NetworkPolicy for this Dragonfly instance.
-    The NetworkPolicy restricts admin port access to operator and peer pods
-    only.
-    Defaults to true.
-
-  nodeSelector  <map[string]string>
-    (Optional) Dragonfly pod node selector
-
-  ownedObjectsMetadata  <Object>
-    (Optional) Dragonfly direct child resources additional annotations and
-    labels
-
-  pdb   <Object>
-    (Optional) Dragonfly Pod Disruption Budget configuration
-
-  podSecurityContext    <Object>
-    (Optional) Dragonfly pod security context
-
-  priorityClassName     <string>
-    (Optional) Dragonfly pod priority class name
-
-  replicas      <integer>
-    Replicas is the total number of Dragonfly instances including the master
-
-  resources     <Object>
-    (Optional) Dragonfly container resource limits. Any container limits
-    can be specified.
-
-  serviceAccountName    <string>
-    (Optional) Dragonfly pod service account name
-
-  serviceSpec   <Object>
-    (Optional) Dragonfly Service configuration
-
-  skipFSGroup   <boolean>
-    (Optional) Skip Assigning FileSystem Group. Required for platforms such as
-    Openshift that require IDs to not be set, as it injects a fixed randomized
-    ID per namespace into all pods.
-
-  snapshot      <Object>
-    (Optional) Dragonfly Snapshot configuration
-
-  tiering       <Object>
-    (Optional) Dragonfly SSD Tiering configuration
-
-  tlsSecretRef  <Object>
-    (Optional) Dragonfly TLS secret to used for TLS
-    Connections to Dragonfly. Dragonfly instance  must
-    have access to this secret and be in the same namespace
-
-  tolerations   <[]Object>
-    (Optional) Dragonfly pod tolerations
-
-  topologySpreadConstraints     <[]Object>
-    (Optional) Dragonfly pod topologySpreadConstraints
+fortis@legion:~$ helm list -n dragonfly-operator-system
+NAME                 NAMESPACE                   REVISION   STATUS     CHART                       APP VERSION
+dragonfly-operator   dragonfly-operator-system   1          deployed   dragonfly-operator-v1.5.0   v1.5.0
+fortis@legion:~$ kubectl get crd dragonflies.dragonflydb.io
+NAME                         CREATED AT
+dragonflies.dragonflydb.io   2026-05-23T18:25:26Z
+fortis@legion:~$ kubectl get pods -n dragonfly-operator-system
+NAME                                  READY   STATUS    RESTARTS   AGE
+dragonfly-operator-57bd9d885f-sbqpm   2/2     Running   8          42h
 
 
-fortis@legion:~/work/docker_kubernetes$ kubectl apply -f k8s/dragonfly.yaml
-dragonfly.dragonflydb.io/dragonfly created
-fortis@legion:~/work/docker_kubernetes$ kubectl get dragonflies -w
-NAME        PHASE              ROLLING UPDATE   REPLICAS
-dragonfly   ResourcesCreated                    2
-dragonfly   Configuring                         2
-dragonfly   Ready                               2
-^Cfortis@legion:~/work/docker_kuberneteskubectl rollout restart deployment course-apppp
-deployment.apps/course-app restarted
-fortis@legion:~/work/docker_kubernetes$ kubectl rollout status deployment course-app
-Waiting for deployment "course-app" rollout to finish: 1 old replicas are pending termination...
-Waiting for deployment "course-app" rollout to finish: 1 old replicas are pending termination...
-Waiting for deployment "course-app" rollout to finish: 1 old replicas are pending termination...
-deployment "course-app" successfully rolled out
-fortis@legion:~/work/docker_kubernetes$ kubectl get pods -l app.kubernetes.io/name=course-app
-NAME                          READY   STATUS    RESTARTS   AGE
-course-app-5b7cf47b8d-brtt6   1/1     Running   0          46s
-course-app-5b7cf47b8d-swpbq   1/1     Running   0          46s
+fortis@legion:~/work/rd-fluxcd-lesson$ git init -b main
+Initialized empty Git repository in /home/fortis/work/rd-fluxcd-lesson/.git/
+fortis@legion:~/work/rd-fluxcd-lesson$ git add .
+fortis@legion:~/work/rd-fluxcd-lesson$ git commit -m "rd-fluxcd-lesson"
+ 15 files changed, 256 insertions(+)
+ create mode 100644 README.md
+ create mode 100644 base/deployment.yaml
+ create mode 100644 base/ingress.yaml
+ create mode 100644 base/kustomization.yaml
+ create mode 100644 base/service.yaml
+ create mode 100644 clusters/my-cluster/app-dev.yaml
+ create mode 100644 clusters/my-cluster/app-prod.yaml
+ create mode 100644 overlays/development/dragonfly.yaml
+ create mode 100644 overlays/development/kustomization.yaml
+ create mode 100644 overlays/development/namespace.yaml
+ create mode 100644 overlays/production/dragonfly.yaml
+ create mode 100644 overlays/production/hpa.yaml
+ create mode 100644 overlays/production/kustomization.yaml
+ create mode 100644 overlays/production/namespace.yaml
+ create mode 100644 overlays/production/patch-resources.yaml
+fortis@legion:~/work/rd-fluxcd-lesson$ git remote add origin https://github.com/fortisON/rd-fluxcd-lesson.git
+fortis@legion:~/work/rd-fluxcd-lesson$ git push -u origin main
+ * [new branch]      main -> main
+branch 'main' set up to track 'origin/main'.
 
-fortis@legion:~/work/docker_kubernetes$ kubectl apply -f k8s/rbac.yaml
-serviceaccount/db-viewer created
-role.rbac.authorization.k8s.io/db-readonly created
-rolebinding.rbac.authorization.k8s.io/db-readonly-binding created
-fortis@legion:~/work/docker_kubernetes$ kubectl get sa db-viewer
-NAME        SECRETS   AGE
-db-viewer   0         7s
-fortis@legion:~/work/docker_kubernetes$ kubectl get role db-readonly
-NAME          CREATED AT
-db-readonly   2026-05-23T18:31:26Z
-fortis@legion:~/work/docker_kubernetes$ kubectl get rolebinding db-readonly-binding
-NAME                  ROLE               AGE
-db-readonly-binding   Role/db-readonly   22s
-fortis@legion:~/work/docker_kubernetes$ kubectl auth can-i list   dragonflies --as=system:serviceaccount:default:db-viewer
-yes
-fortis@legion:~/work/docker_kubernetes$ kubectl auth can-i get    dragonflies --as=system:serviceaccount:default:db-viewer
-yes
-fortis@legion:~/work/docker_kubernetes$ kubectl auth can-i watch  dragonflies --as=system:serviceaccount:default:db-viewer
-yes
-fortis@legion:~/work/docker_kubernetes$ kubectl auth can-i delete dragonflies --as=system:serviceaccount:default:db-viewer
-no
-fortis@legion:~/work/docker_kubernetes$ kubectl auth can-i update dragonflies --as=system:serviceaccount:default:db-viewer
-no
-fortis@legion:~/work/docker_kubernetes$ kubectl exec deploy/course-app -- env | grep APP_REDIS_URL   # redis://dragonfly:6379
-APP_REDIS_URL=redis://dragonfly:6379
-fortis@legion:~/work/docker_kubernetes$ kubectl port-forward svc/course-app 8080:8080
-Forwarding from 127.0.0.1:8080 -> 8080
-Forwarding from [::1]:8080 -> 8080
-Handling connection for 8080
-Handling connection for 8080
-^Cfortis@legion:~/work/docker_kubernetes$ helm uninstall redis
-release "redis" uninstalled
-fortis@legion:~/work/docker_kubernetes$
+fortis@legion:~/work/rd-fluxcd-lesson$ export GITHUB_TOKEN=*********************************************
+fortis@legion:~/work/rd-fluxcd-lesson$ flux bootstrap github \
+  --owner=fortisON \
+  --repository=rd-fluxcd-lesson \
+  --branch=main \
+  --path=./clusters/my-cluster \
+  --personal
+► connecting to github.com
+► cloning branch "main" from Git repository "https://github.com/fortisON/rd-fluxcd-lesson.git"
+✔ cloned repository
+► generating component manifests
+✔ committed component manifests to "main" ("219f734e9c92f02795743c110e0595f6adbadca8")
+► installing components in "flux-system" namespace
+✔ installed components
+✔ reconciled components
+► configured deploy key "flux-system-main-flux-system-./clusters/my-cluster" for "https://github.com/fortisON/rd-fluxcd-lesson"
+✔ reconciled source secret
+► generating sync manifests
+✔ committed sync manifests to "main" ("8498b96f26b2d384a10ebac74f090c2f7ddd7cf0")
+► applying sync manifests
+✔ reconciled sync configuration
+◎ waiting for Kustomization "flux-system/flux-system" to be reconciled
+✔ Kustomization reconciled successfully
+► confirming components are healthy
+✔ helm-controller: deployment ready
+✔ kustomize-controller: deployment ready
+✔ notification-controller: deployment ready
+✔ source-controller: deployment ready
+✔ all components are healthy
+
+fortis@legion:~/work/rd-fluxcd-lesson$ git pull --rebase
+Updating 30751ba..8498b96
+Fast-forward
+ clusters/my-cluster/flux-system/gotk-components.yaml | 6437 ++++++++++++++++++++
+ clusters/my-cluster/flux-system/gotk-sync.yaml       |   27 +
+ clusters/my-cluster/flux-system/kustomization.yaml   |    5 +
+ 3 files changed, 6469 insertions(+)
+
+
+fortis@legion:~/work/rd-fluxcd-lesson$ flux get kustomizations
+NAME          REVISION             SUSPENDED   READY   MESSAGE
+app-dev       main@sha1:8498b96f   False       True    Applied revision: main@sha1:8498b96f
+app-prod      main@sha1:8498b96f   False       True    Applied revision: main@sha1:8498b96f
+flux-system   main@sha1:8498b96f   False       True    Applied revision: main@sha1:8498b96f
+
+fortis@legion:~/work/rd-fluxcd-lesson$ kubectl get ns development production
+NAME          STATUS   AGE
+development   Active   2m14s
+production    Active   2m14s
+
+fortis@legion:~/work/rd-fluxcd-lesson$ kubectl get pods,svc,ingress -n development
+NAME                              READY   STATUS    RESTARTS   AGE
+pod/course-app-576685f6cb-j2d86   1/1     Running   2          2m21s
+pod/dragonfly-0                   1/1     Running   0          2m21s
+
+NAME                 TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)    AGE
+service/course-app   ClusterIP   10.43.146.221   <none>        8080/TCP   2m22s
+service/dragonfly    ClusterIP   10.43.41.159    <none>        6379/TCP   2m21s
+
+NAME                                   CLASS     HOSTS                  ADDRESS        PORTS   AGE
+ingress.networking.k8s.io/course-app   traefik   course-app-dev.local   192.168.5.15   80      2m21s
+
+fortis@legion:~/work/rd-fluxcd-lesson$ kubectl get pods,svc,ingress,hpa -n production
+NAME                              READY   STATUS    RESTARTS   AGE
+pod/course-app-78c8c4d8c8-944hs   1/1     Running   2          2m27s
+pod/course-app-78c8c4d8c8-btz8x   1/1     Running   2          2m27s
+pod/course-app-78c8c4d8c8-h6w97   1/1     Running   2          2m27s
+pod/dragonfly-0                   1/1     Running   0          2m27s
+pod/dragonfly-1                   1/1     Running   0          2m9s
+
+NAME                 TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)    AGE
+service/course-app   ClusterIP   10.43.22.163   <none>        8080/TCP   2m28s
+service/dragonfly    ClusterIP   10.43.49.121   <none>        6379/TCP   2m27s
+
+NAME                                   CLASS     HOSTS                   ADDRESS        PORTS   AGE
+ingress.networking.k8s.io/course-app   traefik   course-app-prod.local   192.168.5.15   80      2m27s
+
+NAME                                             REFERENCE               TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/course-app   Deployment/course-app   cpu: 2%/70%   3         10        3          2m27s
+
+fortis@legion:~/work/rd-fluxcd-lesson$ kubectl get dragonflies -A
+NAMESPACE     NAME        PHASE   ROLLING UPDATE   REPLICAS
+development   dragonfly   Ready                    1
+production    dragonfly   Ready                    2
+
+fortis@legion:~/work/rd-fluxcd-lesson$ kubectl delete svc course-app -n production
+service "course-app" deleted from production namespace
+fortis@legion:~/work/rd-fluxcd-lesson$ kubectl get svc -n production -w
+NAME         TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)    AGE
+dragonfly    ClusterIP   10.43.49.121    <none>        6379/TCP   2m54s
+course-app   ClusterIP   10.43.119.226   <none>        8080/TCP   0s
