@@ -1,0 +1,32 @@
+# Read-only RBAC for the Dragonfly custom resource.
+# db-viewer may observe Dragonfly status (get/list/watch) but cannot
+# modify or delete it.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: db-viewer
+  namespace: default
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: db-readonly
+  namespace: default
+rules:
+  - apiGroups: ["dragonflydb.io"]   # API group seen in `kubectl api-resources | grep dragonfly`
+    resources: ["dragonflies"]      # plural form of the Dragonfly resource
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: db-readonly-binding
+  namespace: default
+subjects:
+  - kind: ServiceAccount
+    name: db-viewer
+    namespace: default
+roleRef:
+  kind: Role
+  name: db-readonly
+  apiGroup: rbac.authorization.k8s.io

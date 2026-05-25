@@ -1,0 +1,144 @@
+fortis@legion:~$ curl -s https://fluxcd.io/install.sh | sudo bash
+[INFO]  Downloading metadata https://api.github.com/repos/fluxcd/flux2/releases/latest
+[INFO]  Using 2.8.8 as release
+[INFO]  Downloading binary https://github.com/fluxcd/flux2/releases/download/v2.8.8/flux_2.8.8_linux_amd64.tar.gz
+[INFO]  Verifying binary download
+[INFO]  Installing flux to /usr/local/bin/flux
+fortis@legion:~$ flux --version
+flux version 2.8.8
+
+fortis@legion:~$ flux check --pre
+► checking prerequisites
+✔ Kubernetes 1.34.6+k3s1 >=1.33.0-0
+✔ prerequisites checks passed
+fortis@legion:~$ kubectl get nodes
+NAME                   STATUS   ROLES           AGE   VERSION
+lima-rancher-desktop   Ready    control-plane   40d   v1.34.6+k3s1
+
+fortis@legion:~$ helm list -n dragonfly-operator-system
+NAME                 NAMESPACE                   REVISION   STATUS     CHART                       APP VERSION
+dragonfly-operator   dragonfly-operator-system   1          deployed   dragonfly-operator-v1.5.0   v1.5.0
+fortis@legion:~$ kubectl get crd dragonflies.dragonflydb.io
+NAME                         CREATED AT
+dragonflies.dragonflydb.io   2026-05-23T18:25:26Z
+fortis@legion:~$ kubectl get pods -n dragonfly-operator-system
+NAME                                  READY   STATUS    RESTARTS   AGE
+dragonfly-operator-57bd9d885f-sbqpm   2/2     Running   8          42h
+
+
+fortis@legion:~/work/rd-fluxcd-lesson$ git init -b main
+Initialized empty Git repository in /home/fortis/work/rd-fluxcd-lesson/.git/
+fortis@legion:~/work/rd-fluxcd-lesson$ git add .
+fortis@legion:~/work/rd-fluxcd-lesson$ git commit -m "rd-fluxcd-lesson"
+ 15 files changed, 256 insertions(+)
+ create mode 100644 README.md
+ create mode 100644 base/deployment.yaml
+ create mode 100644 base/ingress.yaml
+ create mode 100644 base/kustomization.yaml
+ create mode 100644 base/service.yaml
+ create mode 100644 clusters/my-cluster/app-dev.yaml
+ create mode 100644 clusters/my-cluster/app-prod.yaml
+ create mode 100644 overlays/development/dragonfly.yaml
+ create mode 100644 overlays/development/kustomization.yaml
+ create mode 100644 overlays/development/namespace.yaml
+ create mode 100644 overlays/production/dragonfly.yaml
+ create mode 100644 overlays/production/hpa.yaml
+ create mode 100644 overlays/production/kustomization.yaml
+ create mode 100644 overlays/production/namespace.yaml
+ create mode 100644 overlays/production/patch-resources.yaml
+fortis@legion:~/work/rd-fluxcd-lesson$ git remote add origin https://github.com/fortisON/rd-fluxcd-lesson.git
+fortis@legion:~/work/rd-fluxcd-lesson$ git push -u origin main
+ * [new branch]      main -> main
+branch 'main' set up to track 'origin/main'.
+
+fortis@legion:~/work/rd-fluxcd-lesson$ export GITHUB_TOKEN=*********************************************
+fortis@legion:~/work/rd-fluxcd-lesson$ flux bootstrap github \
+  --owner=fortisON \
+  --repository=rd-fluxcd-lesson \
+  --branch=main \
+  --path=./clusters/my-cluster \
+  --personal
+► connecting to github.com
+► cloning branch "main" from Git repository "https://github.com/fortisON/rd-fluxcd-lesson.git"
+✔ cloned repository
+► generating component manifests
+✔ committed component manifests to "main" ("219f734e9c92f02795743c110e0595f6adbadca8")
+► installing components in "flux-system" namespace
+✔ installed components
+✔ reconciled components
+► configured deploy key "flux-system-main-flux-system-./clusters/my-cluster" for "https://github.com/fortisON/rd-fluxcd-lesson"
+✔ reconciled source secret
+► generating sync manifests
+✔ committed sync manifests to "main" ("8498b96f26b2d384a10ebac74f090c2f7ddd7cf0")
+► applying sync manifests
+✔ reconciled sync configuration
+◎ waiting for Kustomization "flux-system/flux-system" to be reconciled
+✔ Kustomization reconciled successfully
+► confirming components are healthy
+✔ helm-controller: deployment ready
+✔ kustomize-controller: deployment ready
+✔ notification-controller: deployment ready
+✔ source-controller: deployment ready
+✔ all components are healthy
+
+fortis@legion:~/work/rd-fluxcd-lesson$ git pull --rebase
+Updating 30751ba..8498b96
+Fast-forward
+ clusters/my-cluster/flux-system/gotk-components.yaml | 6437 ++++++++++++++++++++
+ clusters/my-cluster/flux-system/gotk-sync.yaml       |   27 +
+ clusters/my-cluster/flux-system/kustomization.yaml   |    5 +
+ 3 files changed, 6469 insertions(+)
+
+
+fortis@legion:~/work/rd-fluxcd-lesson$ flux get kustomizations
+NAME          REVISION             SUSPENDED   READY   MESSAGE
+app-dev       main@sha1:8498b96f   False       True    Applied revision: main@sha1:8498b96f
+app-prod      main@sha1:8498b96f   False       True    Applied revision: main@sha1:8498b96f
+flux-system   main@sha1:8498b96f   False       True    Applied revision: main@sha1:8498b96f
+
+fortis@legion:~/work/rd-fluxcd-lesson$ kubectl get ns development production
+NAME          STATUS   AGE
+development   Active   2m14s
+production    Active   2m14s
+
+fortis@legion:~/work/rd-fluxcd-lesson$ kubectl get pods,svc,ingress -n development
+NAME                              READY   STATUS    RESTARTS   AGE
+pod/course-app-576685f6cb-j2d86   1/1     Running   2          2m21s
+pod/dragonfly-0                   1/1     Running   0          2m21s
+
+NAME                 TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)    AGE
+service/course-app   ClusterIP   10.43.146.221   <none>        8080/TCP   2m22s
+service/dragonfly    ClusterIP   10.43.41.159    <none>        6379/TCP   2m21s
+
+NAME                                   CLASS     HOSTS                  ADDRESS        PORTS   AGE
+ingress.networking.k8s.io/course-app   traefik   course-app-dev.local   192.168.5.15   80      2m21s
+
+fortis@legion:~/work/rd-fluxcd-lesson$ kubectl get pods,svc,ingress,hpa -n production
+NAME                              READY   STATUS    RESTARTS   AGE
+pod/course-app-78c8c4d8c8-944hs   1/1     Running   2          2m27s
+pod/course-app-78c8c4d8c8-btz8x   1/1     Running   2          2m27s
+pod/course-app-78c8c4d8c8-h6w97   1/1     Running   2          2m27s
+pod/dragonfly-0                   1/1     Running   0          2m27s
+pod/dragonfly-1                   1/1     Running   0          2m9s
+
+NAME                 TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)    AGE
+service/course-app   ClusterIP   10.43.22.163   <none>        8080/TCP   2m28s
+service/dragonfly    ClusterIP   10.43.49.121   <none>        6379/TCP   2m27s
+
+NAME                                   CLASS     HOSTS                   ADDRESS        PORTS   AGE
+ingress.networking.k8s.io/course-app   traefik   course-app-prod.local   192.168.5.15   80      2m27s
+
+NAME                                             REFERENCE               TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/course-app   Deployment/course-app   cpu: 2%/70%   3         10        3          2m27s
+
+fortis@legion:~/work/rd-fluxcd-lesson$ kubectl get dragonflies -A
+NAMESPACE     NAME        PHASE   ROLLING UPDATE   REPLICAS
+development   dragonfly   Ready                    1
+production    dragonfly   Ready                    2
+
+fortis@legion:~/work/rd-fluxcd-lesson$ kubectl delete svc course-app -n production
+service "course-app" deleted from production namespace
+fortis@legion:~/work/rd-fluxcd-lesson$ kubectl get svc -n production -w
+NAME         TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)    AGE
+dragonfly    ClusterIP   10.43.49.121    <none>        6379/TCP   2m54s
+course-app   ClusterIP   10.43.119.226   <none>        8080/TCP   0s

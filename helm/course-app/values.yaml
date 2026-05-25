@@ -1,0 +1,27 @@
+# Локальная ВМ Rancher Desktop не тянет 10 реплик вместе с Dragonfly/redis (OOM).
+# Подними обратно, если увеличишь память ВМ в настройках Rancher Desktop.
+replicaCount: 2
+
+image:
+  repository: fortisoff/course-app
+  tag: "1.0"
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 8080
+
+ingress:
+  enabled: true
+  className: traefik
+  host: course-app.192-168-5-15.sslip.io
+  tls:
+    enabled: true
+    secretName: course-app-tls
+
+config:
+  appMessage: "Yo from Kubernetes!"
+  appStore: redis
+  # Dragonfly is Redis wire-compatible; Service is created by the operator
+  # with the same name as the Dragonfly CR ("dragonfly") on port 6379.
+  appRedisUrl: redis://dragonfly:6379
